@@ -23,7 +23,6 @@
     "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.11.0",
-    "cookie": "^2.0.2",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
@@ -45,7 +44,7 @@
     "supertest": "^7.3.2"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=20"
   },
   "prisma": {
     "seed": "node prisma/seed.js"

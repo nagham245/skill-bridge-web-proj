@@ -1,6 +1,6 @@
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
-const cookie = require('cookie');
+const cookieParser = require('cookie-parser');
 const { ZodError } = require('zod');
 const prisma = require('./prisma');
 const ApiError = require('../utils/ApiError');
@@ -40,10 +40,13 @@ function initSocket(httpServer) {
   });
   setIO(io);
 
+  // parse cookies on the handshake with the same parser the REST API uses (cookie-parser)
+  io.engine.use(cookieParser());
+
   // Authenticate with the same HTTP-only cookie the REST API uses
   io.use(async (socket, next) => {
     try {
-      const { token } = cookie.parseCookie(socket.handshake.headers.cookie || '');
+      const { token } = socket.request.cookies ?? {};
       if (!token) return next(new Error('Not authenticated'));
 
       const payload = jwt.verify(token, process.env.JWT_SECRET);
