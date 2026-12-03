@@ -5,7 +5,7 @@ const { createMessage, messageSelect } = require('../services/message.service');
 
 const listQuery = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(30),
-  before: z.coerce.number().int().positive().optional(),
+  before: z.coerce.number().int().positive().max(2147483647).optional(),
 });
 
 // Cursor pagination: pass ?before=<oldest message id you have> to load older ones

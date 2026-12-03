@@ -19,6 +19,12 @@ module.exports = (err, req, res, next) => {
   if (err.code === 'P2025') {
     return res.status(404).json({ success: false, message: 'Resource not found' });
   }
+
+  // foreign key violation, e.g. a related record was deleted in the meantime
+  if (err.code === 'P2003') {
+    return res.status(409).json({ success: false, message: 'Related resource does not exist or is still in use' });
+  }
+
   if (err.name === 'MulterError') {
     const tooLarge = err.code === 'LIMIT_FILE_SIZE';
     return res.status(tooLarge ? 413 : 400).json({
@@ -26,11 +32,13 @@ module.exports = (err, req, res, next) => {
       message: tooLarge ? 'File is too large (max 5 MB)' : err.message,
     });
   }
-  const status = err.statusCode || 500;
-  if (status === 500) console.error(err);
+
+  // body-parser errors (malformed JSON, payload too large) carry a 4xx status
+  const status = err.statusCode || err.status || 500;
+  if (status >= 500) console.error(err);
 
   res.status(status).json({
     success: false,
-    message: status === 500 ? 'Internal server error' : err.message,
+    message: status >= 500 ? 'Internal server error' : err.expose === false ? 'Bad request' : err.message,
   });
 };

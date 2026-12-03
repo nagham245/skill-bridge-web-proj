@@ -30,7 +30,9 @@ const sendToken = (res, user, statusCode) => {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d',
   });
 
-  res.cookie('token', token, { ...cookieOptions, maxAge: 7 * 24 * 60 * 60 * 1000 });
+  // the cookie lives exactly as long as the token inside it
+  const { exp } = jwt.decode(token);
+  res.cookie('token', token, { ...cookieOptions, maxAge: exp * 1000 - Date.now() });
   res.status(statusCode).json({ success: true, data: { user } });
 };
 

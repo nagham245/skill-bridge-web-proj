@@ -6,6 +6,7 @@ const prisma = require('./prisma');
 const ApiError = require('../utils/ApiError');
 const { setIO } = require('../utils/realtime');
 const { getProjectAccess } = require('../middleware/projectAccess');
+const { getAllowedOrigins } = require('./env');
 const { createMessage } = require('../services/message.service');
 
 const reply = (ack, payload) => typeof ack === 'function' && ack(payload);
@@ -19,7 +20,23 @@ const errorMessage = (err) => {
 
 function initSocket(httpServer) {
   const io = new Server(httpServer, {
-    cors: { origin: process.env.CLIENT_URL, credentials: true },
+    cors: {
+      origin: (origin, cb) => cb(null, !origin || getAllowedOrigins().includes(origin.replace(/\/$/, ''))),
+      credentials: true,
+    },
+    // CORS does not apply to WebSocket upgrades, so check the Origin here too:
+    // stops another website from opening a socket with the user's cookie
+    allowRequest: (req, cb) => {
+      const origin = req.headers.origin?.replace(/\/$/, '');
+      if (!origin) return cb(null, true);
+      let sameHost = false;
+      try {
+        sameHost = new URL(origin).host === req.headers.host;
+      } catch {
+        sameHost = false;
+      }
+      cb(null, sameHost || getAllowedOrigins().includes(origin));
+    },
   });
   setIO(io);
 
