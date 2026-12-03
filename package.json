@@ -1,12 +1,19 @@
 {
   "name": "skillbridge-backend",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "SkillBridge REST API and real-time backend (Express, Prisma, PostgreSQL, Socket.IO)",
+  "main": "src/server.js",
   "scripts": {
-    "seed": "node prisma/seed.js",
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "check": "prisma validate && node scripts/check-syntax.js",
+    "test": "jest --runInBand",
+    "test:coverage": "jest --runInBand --coverage",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:reset": "prisma migrate reset",
+    "seed": "node prisma/seed.js",
+    "jobs:reminders": "node src/jobs/runReminders.js"
   },
   "keywords": [],
   "author": "",
@@ -24,14 +31,35 @@
     "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.13.2",
     "morgan": "^1.12.1",
     "multer": "^2.5.0",
     "socket.io": "^4.8.4",
+    "swagger-ui-express": "^5.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "jest": "^30.5.2",
     "nodemon": "^3.1.14",
-    "prisma": "^6.19.3"
+    "prisma": "^6.19.3",
+    "socket.io-client": "^4.8.4",
+    "supertest": "^7.3.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "globalSetup": "<rootDir>/tests/globalSetup.js",
+    "setupFiles": [
+      "<rootDir>/tests/setupEnv.js"
+    ],
+    "testTimeout": 20000,
+    "coveragePathIgnorePatterns": [
+      "/node_modules/",
+      "/tests/"
+    ]
   }
 }
