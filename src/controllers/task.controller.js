@@ -8,13 +8,13 @@ const { emitToProject } = require('../utils/realtime');
 const STATUS = ['TODO', 'IN_PROGRESS', 'DONE'];
 const PRIORITY = ['LOW', 'MEDIUM', 'HIGH'];
 
-const taskIdParam = z.object({ taskId: z.coerce.number().int().positive() });
+const taskIdParam = z.object({ taskId: z.coerce.number().int().positive().max(2147483647) });
 
 const fields = {
   title: z.string().trim().min(2).max(150),
   description: z.string().trim().max(2000).nullable().optional(),
   deadline: z.coerce.date().nullable().optional(),
-  assignedToId: z.number().int().positive().nullable().optional(),
+  assignedToId: z.number().int().positive().max(2147483647).nullable().optional(),
 };
 
 const createSchema = z
@@ -45,7 +45,7 @@ const listQuery = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
   status: z.enum(STATUS).optional(),
   priority: z.enum(PRIORITY).optional(),
-  assignee: z.union([z.literal('me'), z.coerce.number().int().positive()]).optional(),
+  assignee: z.union([z.literal('me'), z.coerce.number().int().positive().max(2147483647)]).optional(),
   search: z.string().trim().min(1).optional(),
   overdue: z
     .enum(['true', 'false'])
@@ -176,7 +176,8 @@ const updateTask = asyncHandler(async (req, res) => {
 
   const updated = await prisma.task.update({
     where: { id: taskId },
-    data,
+    // a new deadline gets a new reminder from the deadline job
+    data: data.deadline !== undefined ? { ...data, reminderSentAt: null } : data,
     select: taskSelect,
   });
 
@@ -225,4 +226,52 @@ const deleteTask = asyncHandler(async (req, res) => {
   res.json({ success: true, message: 'Task deleted' });
 });
 
-module.exports = { listTasks, getTask, createTask, updateTask, deleteTask };
+// ---------- tasks assigned to the current user, across all projects ----------
+
+const myTasksQuery = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  status: z.enum(STATUS).optional(),
+  priority: z.enum(PRIORITY).optional(),
+  projectId: z.coerce.number().int().positive().max(2147483647).optional(),
+  search: z.string().trim().min(1).optional(),
+  overdue: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((v) => v === 'true'),
+  sort: z.enum(['newest', 'deadline', 'priority']).default('deadline'),
+});
+
+const listMyTasks = asyncHandler(async (req, res) => {
+  const { page, limit, status, priority, projectId, search, overdue, sort } = myTasksQuery.parse(req.query);
+
+  const where = {
+    assignedToId: req.user.id,
+    ...(status && { status }),
+    ...(priority && { priority }),
+    ...(projectId && { projectId }),
+    ...(search && { title: { contains: search, mode: 'insensitive' } }),
+    ...(overdue && {
+      AND: [{ deadline: { lt: new Date() } }, { status: { not: 'DONE' } }],
+    }),
+  };
+
+  const [tasks, total] = await Promise.all([
+    prisma.task.findMany({
+      where,
+      select: { ...taskSelect, project: { select: { id: true, title: true, status: true } } },
+      orderBy: orderByMap[sort],
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.task.count({ where }),
+  ]);
+
+  res.json({
+    success: true,
+    data: { tasks },
+    pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+  });
+});
+
+module.exports = { listTasks, getTask, createTask, updateTask, deleteTask, listMyTasks };

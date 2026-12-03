@@ -7,9 +7,9 @@ const { emitToProject, removeUserFromProjectRoom } = require('../utils/realtime'
 
 const STATUSES = ['PENDING', 'ACCEPTED', 'REJECTED', 'CANCELLED'];
 
-const idParam = z.object({ id: z.coerce.number().int().positive() });
-const invitationIdParam = z.object({ invitationId: z.coerce.number().int().positive() });
-const userIdParam = z.object({ userId: z.coerce.number().int().positive() });
+const idParam = z.object({ id: z.coerce.number().int().positive().max(2147483647) });
+const invitationIdParam = z.object({ invitationId: z.coerce.number().int().positive().max(2147483647) });
+const userIdParam = z.object({ userId: z.coerce.number().int().positive().max(2147483647) });
 
 const listQuery = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -19,7 +19,7 @@ const listQuery = z.object({
 
 const inviteSchema = z
   .object({
-    receiverId: z.number().int().positive(),
+    receiverId: z.number().int().positive().max(2147483647),
     message: z.string().trim().max(300).optional(),
   })
   .strict();
@@ -290,7 +290,110 @@ const removeMember = asyncHandler(async (req, res) => {
   res.json({ success: true, message: isSelf ? 'You left the project' : 'Member removed' });
 });
 
+// ---------- project roles and leadership ----------
+
+const roleSchema = z.object({ projectRole: z.enum(['LEADER', 'MEMBER']) }).strict();
+const transferSchema = z
+  .object({ userId: z.number().int().positive().max(2147483647) })
+  .strict();
+
+// Project.leaderId and ProjectMember.projectRole always change together, in one transaction
+async function transferLeadershipTo(req, newLeaderId) {
+  const { project } = req.access;
+
+  if (newLeaderId === project.leaderId) {
+    throw new ApiError(400, 'This user is already the project leader');
+  }
+
+  const target = await prisma.projectMember.findUnique({
+    where: { projectId_userId: { projectId: project.id, userId: newLeaderId } },
+    select: { user: { select: { id: true, name: true } } },
+  });
+  if (!target) throw new ApiError(404, 'Member not found');
+
+  await prisma.$transaction(async (tx) => {
+    // the leaderId condition guards against two transfers racing each other
+    const { count } = await tx.project.updateMany({
+      where: { id: project.id, leaderId: project.leaderId },
+      data: { leaderId: newLeaderId },
+    });
+    if (count === 0) throw new ApiError(409, 'Project leadership changed in the meantime, please retry');
+
+    await tx.projectMember.updateMany({
+      where: { projectId: project.id, userId: project.leaderId },
+      data: { projectRole: 'MEMBER' },
+    });
+    await tx.projectMember.update({
+      where: { projectId_userId: { projectId: project.id, userId: newLeaderId } },
+      data: { projectRole: 'LEADER' },
+    });
+  });
+
+  await createNotification({
+    userId: newLeaderId,
+    type: 'ROLE_CHANGED',
+    message: `You are now the leader of "${project.title}"`,
+    link: `/projects/${project.id}`,
+  });
+  if (req.user.id !== project.leaderId) {
+    // an admin made the change: tell the previous leader too
+    await createNotification({
+      userId: project.leaderId,
+      type: 'ROLE_CHANGED',
+      message: `${target.user.name} is now the leader of "${project.title}"`,
+      link: `/projects/${project.id}`,
+    });
+  }
+
+  emitToProject(project.id, 'project:leader-changed', {
+    projectId: project.id,
+    previousLeaderId: project.leaderId,
+    leaderId: newLeaderId,
+  });
+
+  return prisma.projectMember.findMany({
+    where: { projectId: project.id },
+    orderBy: [{ projectRole: 'asc' }, { joinedAt: 'asc' }],
+    select: { projectRole: true, joinedAt: true, user: { select: { id: true, name: true } } },
+  });
+}
+
+// POST /projects/:id/transfer-leadership  { userId }
+const transferLeadership = asyncHandler(async (req, res) => {
+  const { userId } = transferSchema.parse(req.body ?? {});
+  const members = await transferLeadershipTo(req, userId);
+  res.json({ success: true, message: 'Leadership transferred', data: { members } });
+});
+
+// PATCH /projects/:id/members/:userId/role  { projectRole }
+// A project has exactly one leader, so promoting a member to LEADER transfers leadership;
+// the current leader can only become a MEMBER by transferring leadership to someone else.
+const changeMemberRole = asyncHandler(async (req, res) => {
+  const { userId } = userIdParam.parse(req.params);
+  const { projectRole } = roleSchema.parse(req.body ?? {});
+  const { project } = req.access;
+
+  if (projectRole === 'LEADER') {
+    const members = await transferLeadershipTo(req, userId);
+    return res.json({ success: true, message: 'Leadership transferred', data: { members } });
+  }
+
+  if (userId === project.leaderId) {
+    throw new ApiError(400, 'Transfer leadership to another member before stepping down');
+  }
+  const membership = await prisma.projectMember.findUnique({
+    where: { projectId_userId: { projectId: project.id, userId } },
+    select: { projectRole: true, joinedAt: true, user: { select: { id: true, name: true } } },
+  });
+  if (!membership) throw new ApiError(404, 'Member not found');
+
+  // already a MEMBER: nothing to change
+  res.json({ success: true, message: 'Role unchanged', data: { member: membership } });
+});
+
 module.exports = {
+  transferLeadership,
+  changeMemberRole,
   sendInvitation,
   listProjectInvitations,
   cancelInvitation,
