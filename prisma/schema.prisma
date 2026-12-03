@@ -1,0 +1,237 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  LEADER
+  MEMBER
+}
+
+enum Proficiency {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum ProjectStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+  ARCHIVED
+}
+
+enum Visibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum ProjectRole {
+  LEADER
+  MEMBER
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum NotificationType {
+  INVITATION
+  INVITATION_RESPONSE
+  TASK_ASSIGNED
+  TASK_UPDATED
+  MESSAGE
+  MEMBER_REMOVED
+}
+
+model User {
+  id                  Int             @id @default(autoincrement())
+  name                String
+  email               String          @unique
+  passwordHash        String
+  role                Role            @default(MEMBER)
+  bio                 String?
+  availability        String?
+  interests           String[]        @default([])
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  skills              UserSkill[]
+  ledProjects         Project[]       @relation("ProjectLeader")
+  memberships         ProjectMember[]
+  sentInvitations     Invitation[]    @relation("InvitationSender")
+  receivedInvitations Invitation[]    @relation("InvitationReceiver")
+  assignedTasks       Task[]          @relation("TaskAssignee")
+  createdTasks        Task[]          @relation("TaskCreator")
+  messages            Message[]
+  notifications       Notification[]
+  attachments         Attachment[]
+
+  @@index([availability])
+}
+
+model Skill {
+  id       Int            @id @default(autoincrement())
+  name     String         @unique
+  category String?
+  users    UserSkill[]
+  projects ProjectSkill[]
+}
+
+model UserSkill {
+  userId      Int
+  skillId     Int
+  proficiency Proficiency @default(BEGINNER)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skill       Skill       @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([userId, skillId])
+  @@index([skillId])
+}
+
+model Project {
+  id          Int             @id @default(autoincrement())
+  title       String
+  description String
+  category    String?
+  status      ProjectStatus   @default(OPEN)
+  visibility  Visibility      @default(PUBLIC)
+  leaderId    Int
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  leader      User            @relation("ProjectLeader", fields: [leaderId], references: [id], onDelete: Cascade)
+  skills      ProjectSkill[]
+  members     ProjectMember[]
+  invitations Invitation[]
+  tasks       Task[]
+  messages    Message[]
+  attachments Attachment[]
+
+  @@index([leaderId])
+  @@index([status])
+  @@index([category])
+}
+
+model ProjectSkill {
+  projectId     Int
+  skillId       Int
+  requiredLevel Proficiency @default(BEGINNER)
+  project       Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  skill         Skill       @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, skillId])
+  @@index([skillId])
+}
+
+model ProjectMember {
+  projectId   Int
+  userId      Int
+  projectRole ProjectRole @default(MEMBER)
+  joinedAt    DateTime    @default(now())
+  project     Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@index([userId])
+}
+
+model Invitation {
+  id          Int              @id @default(autoincrement())
+  projectId   Int
+  senderId    Int
+  receiverId  Int
+  status      InvitationStatus @default(PENDING)
+  message     String?
+  createdAt   DateTime         @default(now())
+  respondedAt DateTime?
+  project     Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sender      User             @relation("InvitationSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver    User             @relation("InvitationReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, receiverId])
+  @@index([receiverId, status])
+  @@index([senderId])
+}
+
+model Task {
+  id           Int          @id @default(autoincrement())
+  projectId    Int
+  title        String
+  description  String?
+  status       TaskStatus   @default(TODO)
+  priority     TaskPriority @default(MEDIUM)
+  deadline     DateTime?
+  assignedToId Int?
+  createdById  Int?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignee     User?        @relation("TaskAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdBy    User?        @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([projectId, status])
+  @@index([assignedToId])
+  @@index([deadline])
+}
+
+model Message {
+  id        Int      @id @default(autoincrement())
+  projectId Int
+  senderId  Int
+  content   String
+  createdAt DateTime @default(now())
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
+}
+
+model Notification {
+  id        Int              @id @default(autoincrement())
+  userId    Int
+  type      NotificationType
+  message   String
+  link      String?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
+}
+
+model Attachment {
+  id           Int      @id @default(autoincrement())
+  projectId    Int
+  uploadedById Int?
+  fileName     String
+  fileUrl      String
+  publicId     String
+  resourceType String   @default("image")
+  mimeType     String
+  size         Int
+  createdAt    DateTime @default(now())
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([projectId])
+}
