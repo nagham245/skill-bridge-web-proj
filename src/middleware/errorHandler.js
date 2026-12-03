@@ -35,7 +35,8 @@ module.exports = (err, req, res, next) => {
 
   // body-parser errors (malformed JSON, payload too large) carry a 4xx status
   const status = err.statusCode || err.status || 500;
-  if (status >= 500) console.error(err);
+  // unexpected errors are logged; deliberate ApiErrors (e.g. 503 storage not configured) are not
+  if (status >= 500 && !err.statusCode) console.error(err);
 
   res.status(status).json({
     success: false,
