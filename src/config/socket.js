@@ -26,7 +26,7 @@ function initSocket(httpServer) {
   // Authenticate with the same HTTP-only cookie the REST API uses
   io.use(async (socket, next) => {
     try {
-      const { token } = cookie.parse(socket.handshake.headers.cookie || '');
+      const { token } = cookie.parseCookie(socket.handshake.headers.cookie || '');
       if (!token) return next(new Error('Not authenticated'));
 
       const payload = jwt.verify(token, process.env.JWT_SECRET);
