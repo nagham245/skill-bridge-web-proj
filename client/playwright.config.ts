@@ -4,6 +4,8 @@ import { defineConfig, devices } from '@playwright/test';
 // with a migrated and seeded database). The frontend dev server is started automatically.
 export default defineConfig({
   testDir: './e2e',
+  // Named *.e2e.ts (not *.spec.ts) so the backend's Jest run at the repo root doesn't pick them up.
+  testMatch: '**/*.e2e.ts',
   fullyParallel: false,
   workers: 1,
   timeout: 60_000,
