@@ -57,7 +57,7 @@ export default function AdminUsersPage() {
 
   return (
     <>
-      <PageHeader title="Users" description="Every account on the platform. Change global roles or delete accounts." />
+      <PageHeader title="Users" description="Manage roles and accounts." />
       <div className="card mb-5 flex flex-wrap gap-2 p-3">
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" />

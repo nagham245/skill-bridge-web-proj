@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { Compass, FolderKanban, Plus, Search, X } from 'lucide-react';
+import { Compass, FolderKanban, Search, X } from 'lucide-react';
 import { projectsApi, type ProjectsQuery } from '@/api/endpoints';
 import { qk } from '@/api/keys';
 import { useUser } from '@/context/AuthContext';
@@ -57,8 +57,7 @@ export default function ProjectsListPage({ mine = false }: { mine?: boolean }) {
     <>
       <PageHeader
         title={mine ? 'My projects' : 'Explore projects'}
-        description={mine ? 'Projects you lead or belong to.' : 'Find projects that need your skills. Your match score shows how many required skills you already have.'}
-        actions={canCreate && <ButtonLink to="/projects/new" icon={<Plus className="size-4" />}>New project</ButtonLink>}
+        description={mine ? 'Projects you lead or belong to.' : 'Find projects that need your skills.'}
       />
 
       <div className="card mb-6 grid gap-3 p-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr_auto]">
@@ -74,7 +73,7 @@ export default function ProjectsListPage({ mine = false }: { mine?: boolean }) {
             </option>
           ))}
         </Select>
-        <input className="field h-9.5" placeholder="Category (exact)" aria-label="Category" defaultValue={category} onKeyDown={(e) => e.key === 'Enter' && set({ category: e.currentTarget.value.trim() || undefined })} onBlur={(e) => set({ category: e.target.value.trim() || undefined })} />
+        <input className="field h-9.5" placeholder="Category" aria-label="Category" defaultValue={category} onKeyDown={(e) => e.key === 'Enter' && set({ category: e.currentTarget.value.trim() || undefined })} onBlur={(e) => set({ category: e.target.value.trim() || undefined })} />
         <SkillPicker value={skills} onChange={(ids) => set({ skills: ids.length ? ids.join(',') : undefined })} placeholder="Requires any of these skills" />
         {filtered ? (
           <Button

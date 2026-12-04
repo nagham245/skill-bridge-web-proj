@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { AlertTriangle, BarChart3, ClipboardList, Crown, Mail, Plus, Users } from 'lucide-react';
+import { AlertTriangle, BarChart3, ClipboardList, Crown, Mail, Users } from 'lucide-react';
 import { analyticsApi } from '@/api/endpoints';
 import { qk } from '@/api/keys';
 import { useUser } from '@/context/AuthContext';
@@ -27,14 +27,13 @@ export default function LeaderDashboardPage() {
         eyebrow={<span className="inline-flex items-center gap-1.5 text-xs font-medium text-brand-300"><Crown className="size-3.5" /> Leading</span>}
         title="Leader dashboard"
         description="Progress of every project you lead."
-        actions={canCreate && <ButtonLink to="/projects/new" icon={<Plus className="size-4" />}>New project</ButtonLink>}
       />
       {error ? (
         <Card>
           <ErrorState error={error} onRetry={refetch} />
         </Card>
       ) : isPending ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)}
         </div>
       ) : data.projects.length === 0 ? (
@@ -48,7 +47,7 @@ export default function LeaderDashboardPage() {
         </Card>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <StatCard label="Projects led" value={data.summary.projects} icon={<Crown className="size-4" />} />
             <StatCard label="Tasks" value={data.summary.tasks} icon={<ClipboardList className="size-4" />} tone="info" />
             <StatCard label="Overdue tasks" value={data.summary.overdueTasks} icon={<AlertTriangle className="size-4" />} tone={data.summary.overdueTasks ? 'danger' : 'ok'} />

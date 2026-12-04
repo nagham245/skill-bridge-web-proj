@@ -1,9 +1,9 @@
-const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
+const rateLimit = require('express-rate-limit');
 
 const prisma = require('./config/prisma');
 const { getAllowedOrigins, isProd } = require('./config/env');
@@ -40,11 +40,6 @@ app.use(express.json());
 app.use(cookieParser());
 if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
 
-// chat test page: development only
-if (!isProd()) {
-  app.use('/chat-test', express.static(path.join(__dirname, 'public')));
-}
-
 app.get('/api/health', async (req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
@@ -59,7 +54,17 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
-app.use('/api/v1', originCheck);
+// general API rate limit per client IP (login and registration have a stricter one)
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 600,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test',
+  message: { success: false, message: 'Too many requests, please slow down' },
+});
+
+app.use('/api/v1', apiLimiter, originCheck);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/users', userRoutes);

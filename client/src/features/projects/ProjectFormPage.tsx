@@ -110,7 +110,7 @@ function ProjectForm({ project }: { project?: ProjectDetail }) {
       <Link to={editing ? `/projects/${project.id}` : '/projects'} className="mb-4 inline-flex items-center gap-1.5 text-sm text-ink-3 hover:text-ink">
         <ArrowLeft className="size-4" /> {editing ? 'Back to project' : 'Back to projects'}
       </Link>
-      <PageHeader title={editing ? 'Edit project' : 'New project'} description={editing ? project.title : 'Describe the project and the skills the team needs. You become its leader.'} />
+      <PageHeader title={editing ? 'Edit project' : 'New project'} description={editing ? project.title : 'You become its leader.'} />
 
       <form onSubmit={onSubmit} noValidate className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">

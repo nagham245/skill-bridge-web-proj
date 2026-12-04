@@ -51,7 +51,7 @@ export default function AdminSkillsPage() {
 
   return (
     <>
-      <PageHeader title="Skill catalogue" description="Skills that users add to their profiles and projects require." />
+      <PageHeader title="Skill catalogue" />
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <Card>
           <CardHeader title={`${data?.length ?? 0} skills`} action={

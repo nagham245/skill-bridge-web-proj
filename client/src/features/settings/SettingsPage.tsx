@@ -21,7 +21,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" description="Your account and session." />
+      <PageHeader title="Settings" />
       <div className="grid max-w-4xl gap-6">
         <Card>
           <CardHeader title={<span className="flex items-center gap-2"><UserRound className="size-4 text-brand-300" /> Account</span>} action={<ButtonLink to="/profile/edit" size="sm" variant="secondary">Edit profile</ButtonLink>} />

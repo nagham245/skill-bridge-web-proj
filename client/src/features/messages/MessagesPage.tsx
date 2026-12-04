@@ -25,7 +25,7 @@ export default function MessagesPage() {
 
   return (
     <>
-      <PageHeader title="Messages" description="Each project has a team chat. Pick a project to open its conversation." />
+      <PageHeader title="Messages" />
       {isPending ? (
         <SkeletonRows rows={4} />
       ) : error ? (

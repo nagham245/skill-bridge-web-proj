@@ -1,16 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { AlarmClock, ArrowRight, Bell, CheckSquare, Crown, FolderKanban, Mail, ShieldCheck, Compass } from 'lucide-react';
+import { AlarmClock, ArrowRight, Bell, CheckSquare, Crown, FolderKanban, Mail } from 'lucide-react';
 import { analyticsApi, projectsApi } from '@/api/endpoints';
 import { qk } from '@/api/keys';
 import { useUser } from '@/context/AuthContext';
-import { Card, CardHeader, PageHeader, StatCard } from '@/components/ui/Layout';
+import { Card, CardHeader, PageHeader, ProgressBar, StatCard } from '@/components/ui/Layout';
 import { ButtonLink } from '@/components/ui/Button';
-import { EmptyState, ErrorState, Skeleton, SkeletonRows, Callout } from '@/components/ui/Feedback';
+import { EmptyState, ErrorState, Skeleton, SkeletonRows } from '@/components/ui/Feedback';
 import { PriorityBadge, ProjectStatusBadge, TaskStatusBadge } from '@/components/ui/Badge';
 import { ProgressRing, StatusBar } from '@/components/charts/Charts';
 import { cn } from '@/components/ui/cn';
 import { deadlineInfo, pct } from '@/lib/format';
+
+const greeting = (hour = new Date().getHours()) => (hour < 5 ? 'Good evening' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening');
 
 const toneText = { muted: 'text-ink-3', ok: 'text-ink-2', warn: 'text-warn', danger: 'text-danger' };
 
@@ -24,32 +26,18 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader
-        title={`Welcome back, ${user.name.split(' ')[0]}`}
-        description="Here is what is happening across your projects and tasks."
-        actions={
-          <>
-            <ButtonLink to="/projects" variant="secondary" icon={<Compass className="size-4" />}>
-              Explore projects
-            </ButtonLink>
-            {(user.role === 'LEADER' || user.role === 'ADMIN') && <ButtonLink to="/projects/new">New project</ButtonLink>}
-          </>
-        }
+        title={`${greeting()}, ${user.name.split(' ')[0]}`}
+        description={new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
       />
-
-      {user.role === 'ADMIN' && (
-        <Callout tone="info" className="mb-6" title="You are signed in as an admin" action={<ButtonLink to="/admin" size="sm" variant="secondary" icon={<ShieldCheck className="size-3.5" />}>Platform overview</ButtonLink>}>
-          Platform statistics, user management and the skill catalogue are in the Admin section.
-        </Callout>
-      )}
 
       {dash.error ? (
         <Card>
           <ErrorState error={dash.error} onRetry={dash.refetch} />
         </Card>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           {!d ? (
-            Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[118px] rounded-xl" />)
+            Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[126px] rounded-2xl" />)
           ) : (
             <>
               <StatCard
@@ -69,7 +57,7 @@ export default function DashboardPage() {
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <Card>
-          <CardHeader title="Upcoming deadlines" description="Your unfinished tasks with the nearest due dates" action={<Link to="/tasks" className="text-[13px] font-medium text-brand-300 hover:text-brand-200">View all</Link>} />
+          <CardHeader title="Upcoming deadlines" action={<Link to="/tasks" className="text-[13px] font-medium text-brand-300 hover:text-brand-200">View all</Link>} />
           <div className="px-2 pb-2">
             {!d ? (
               <SkeletonRows className="px-3 pb-3" />
@@ -102,7 +90,7 @@ export default function DashboardPage() {
         </Card>
 
         <Card>
-          <CardHeader title="My task progress" description="Tasks assigned to you across all projects" />
+          <CardHeader title="My task progress" />
           <div className="px-5 pb-5">
             {!d ? (
               <Skeleton className="h-40" />
@@ -199,7 +187,7 @@ function LeadingSummary() {
                     <span className="truncate font-medium">{p.title}</span>
                     <span className="text-ink-3 tabular-nums">{pct(p.tasks.completionRate)}</span>
                   </div>
-                  <StatusBar counts={p.tasks.byStatus} height={6} showLegend={false} />
+                  <ProgressBar value={p.tasks.completionRate} label={`${p.title} completion`} />
                 </Link>
               </li>
             ))}

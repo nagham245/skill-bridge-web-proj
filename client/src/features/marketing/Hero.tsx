@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowRight, Bell, CheckCircle2, Circle, CircleDot, FolderKanban, LogIn, MessagesSquare, ShieldCheck, Sparkles, Target, Zap } from 'lucide-react';
+import { ArrowRight, Bell, CheckCircle2, Circle, CircleDot, FolderKanban, LogIn, MessagesSquare, Sparkles } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/Button';
 import { Avatar } from '@/components/ui/Avatar';
 import { cn } from '@/components/ui/cn';
@@ -43,7 +43,7 @@ export function Hero() {
           </span>
         </h1>
         <p className="mx-auto mt-6 max-w-xl animate-fade-up text-base leading-relaxed text-ink-2 [animation-delay:140ms] sm:text-lg">
-          SkillBridge matches people to projects by the skills they actually have, then gives the team one place to plan tasks, chat, share files and track progress.
+          Find teammates by skill, then plan, chat and ship together in one workspace.
         </p>
         <div className="mt-9 flex animate-fade-up flex-wrap justify-center gap-3 [animation-delay:210ms]">
           {user ? (
@@ -66,21 +66,6 @@ export function Hero() {
             </>
           )}
         </div>
-        <ul className="mt-8 flex animate-fade-up flex-wrap justify-center gap-x-6 gap-y-2 text-[13px] text-ink-3 [animation-delay:280ms]">
-          {[
-            [Target, 'Explainable skill matching'],
-            [Zap, 'Real-time chat and alerts'],
-            [ShieldCheck, 'Role-based access'],
-          ].map(([Icon, t]) => {
-            const I = Icon as typeof Target;
-            return (
-              <li key={t as string} className="inline-flex items-center gap-1.5">
-                <I className="size-3.5 text-brand-300" aria-hidden />
-                {t as string}
-              </li>
-            );
-          })}
-        </ul>
       </div>
 
       <HeroScene />

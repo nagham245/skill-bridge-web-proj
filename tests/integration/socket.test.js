@@ -147,3 +147,21 @@ describe('Socket.IO events', () => {
     expect(received).toBe(false);
   });
 });
+
+describe('Socket.IO access changes', () => {
+  test('an admin changing a user role or deleting the user closes their live connection', async () => {
+    const { agent: adminAgent } = await userWithAgent({ role: 'ADMIN' });
+    const { user, agent } = await userWithAgent();
+    const { socket } = await connect({ cookie: agent.cookie });
+
+    const closed = nextEvent(socket, 'disconnect');
+    const res = await adminAgent.patch(`/api/v1/admin/users/${user.id}/role`).send({ role: 'LEADER' });
+    expect(res.status).toBe(200);
+    expect(await closed).toBe('io server disconnect');
+
+    const second = (await connect({ cookie: agent.cookie })).socket;
+    const closedAgain = nextEvent(second, 'disconnect');
+    expect((await adminAgent.delete(`/api/v1/admin/users/${user.id}`)).status).toBe(200);
+    expect(await closedAgain).toBe('io server disconnect');
+  });
+});

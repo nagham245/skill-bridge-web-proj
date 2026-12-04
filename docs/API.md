@@ -63,6 +63,7 @@ fetch(`${API_URL}/api/v1/projects`, { credentials: 'include' });
 | POST | `/api/v1/auth/login` | Sign in | Public. Rate limited. |
 | POST | `/api/v1/auth/logout` | Sign out (clears the cookie) | Public |
 | GET | `/api/v1/auth/me` | Current session user (basic fields) | Any signed-in user |
+| GET | `/api/v1/auth/session` | Session check: the user, or `null` when signed out (always 200) | Public |
 | GET | `/api/v1/users/me` | My full profile | Any signed-in user |
 | PATCH | `/api/v1/users/me` | Update my profile | Any signed-in user |
 | GET | `/api/v1/users/me/tasks` | Tasks assigned to me across all projects | Any signed-in user |

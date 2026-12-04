@@ -1,6 +1,6 @@
 # SkillBridge web app
 
-The SkillBridge frontend: a marketing site plus the full application for members, project leaders and admins, built on the existing SkillBridge API in the repository root. It changes no backend file.
+The SkillBridge frontend: a marketing site plus the full application for members, project leaders and admins, built on the existing SkillBridge API in the repository root.
 
 Stack: React 19, TypeScript, Vite, Tailwind CSS 4, React Router, TanStack Query, React Hook Form + Zod, socket.io-client, lucide-react. End-to-end tests use Playwright.
 
@@ -86,7 +86,6 @@ client/
                         people, profile, invitations, notifications, settings, admin
     lib/                API types, enum labels, formatting, form helpers
     routes/             route table and guards
-  docs/PLAN.md          analysis and implementation plan
 ```
 
 ## Backend integration

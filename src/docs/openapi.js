@@ -446,6 +446,15 @@ const paths = {
       responses: { 200: ok(obj({ user: obj({ id: int(), name: str(), email: str(), role: enumOf(ROLE), bio: nullable(str()), availability: nullable(enumOf(AVAILABILITY)), createdAt: date }) })) },
     }),
   },
+  '/api/v1/auth/session': {
+    get: op({
+      tag: 'Auth',
+      summary: 'Session check for the frontend',
+      access: ACCESS.public,
+      description: 'Always 200: the signed-in user, or null when there is no valid session cookie.',
+      responses: { 200: ok(obj({ user: nullable(obj({ id: int(), name: str(), email: str(), role: enumOf(ROLE) })) })) },
+    }),
+  },
 
   // ----- users -----
   '/api/v1/users/me': {
