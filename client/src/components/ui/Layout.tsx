@@ -1,0 +1,149 @@
+import type { ReactNode } from 'react';
+import { NavLink } from 'react-router';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { cn } from './cn';
+import type { Pagination as P } from '@/lib/types';
+
+export function Card({ className, children, as: As = 'section' }: { className?: string; children: ReactNode; as?: 'section' | 'div' | 'article' }) {
+  return <As className={cn('card', className)}>{children}</As>;
+}
+
+export function CardHeader({ title, description, action, className }: { title: ReactNode; description?: ReactNode; action?: ReactNode; className?: string }) {
+  return (
+    <div className={cn('flex items-start justify-between gap-4 px-5 pt-4.5 pb-3', className)}>
+      <div className="min-w-0">
+        <h2 className="text-[15px] font-semibold">{title}</h2>
+        {description && <p className="mt-0.5 text-[13px] text-ink-3">{description}</p>}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </div>
+  );
+}
+
+export function PageHeader({ title, description, actions, eyebrow }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        {eyebrow && <div className="mb-1.5">{eyebrow}</div>}
+        <h1 className="text-[22px] font-semibold tracking-tight sm:text-2xl">{title}</h1>
+        {description && <p className="mt-1 text-sm text-ink-3">{description}</p>}
+      </div>
+      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+export function StatCard({ label, value, hint, icon, tone = 'brand', to }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; tone?: 'brand' | 'ok' | 'warn' | 'danger' | 'info'; to?: string }) {
+  const toneCls = {
+    brand: 'bg-brand-500/12 text-brand-200',
+    ok: 'bg-ok/10 text-ok',
+    warn: 'bg-warn/10 text-warn',
+    danger: 'bg-danger/10 text-danger',
+    info: 'bg-info/10 text-info',
+  }[tone];
+  const body = (
+    <>
+      <div className="flex items-center justify-between">
+        <p className="text-[13px] text-ink-3">{label}</p>
+        {icon && <span className={cn('grid size-8 place-items-center rounded-lg', toneCls)}>{icon}</span>}
+      </div>
+      <p className="mt-2 text-[26px] leading-none font-semibold tracking-tight tabular-nums">{value}</p>
+      {hint && <div className="mt-2 text-xs text-ink-3">{hint}</div>}
+    </>
+  );
+  return to ? (
+    <NavLink to={to} className="card block p-4.5 transition-colors hover:border-line-strong hover:bg-surface-2/60">
+      {body}
+    </NavLink>
+  ) : (
+    <div className="card p-4.5">{body}</div>
+  );
+}
+
+export function ProgressBar({ value, className, tone = 'brand', label }: { value: number; className?: string; tone?: 'brand' | 'ok'; label?: string }) {
+  const v = Math.max(0, Math.min(100, value));
+  return (
+    <div
+      className={cn('h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]', className)}
+      role="progressbar"
+      aria-valuenow={Math.round(v)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label={label}
+    >
+      <div className={cn('h-full rounded-full transition-[width] duration-500', tone === 'ok' ? 'bg-ok' : 'bg-brand-400')} style={{ width: `${v}%` }} />
+    </div>
+  );
+}
+
+export function TabNav({ tabs, className }: { tabs: { to: string; label: string; end?: boolean; count?: number }[]; className?: string }) {
+  return (
+    <nav className={cn('-mx-1 flex gap-1 overflow-x-auto border-b border-line px-1', className)} aria-label="Sections">
+      {tabs.map((t) => (
+        <NavLink
+          key={t.to}
+          to={t.to}
+          end={t.end}
+          className={({ isActive }) =>
+            cn(
+              'relative -mb-px flex h-10 shrink-0 items-center gap-1.5 border-b-2 px-3 text-sm font-medium transition-colors',
+              isActive ? 'border-brand-400 text-ink' : 'border-transparent text-ink-3 hover:text-ink-2'
+            )
+          }
+        >
+          {t.label}
+          {t.count !== undefined && t.count > 0 && <span className="rounded bg-white/[0.07] px-1.5 text-[11px] tabular-nums">{t.count}</span>}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+export function Segmented<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; label: string }) {
+  return (
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg border border-line bg-surface-2 p-0.5">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          role="radio"
+          aria-checked={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={cn(
+            'h-7.5 rounded-md px-3 text-[13px] font-medium transition-colors',
+            value === o.value ? 'bg-brand-500/20 text-brand-100 shadow-[inset_0_0_0_1px_rgb(141_123_247/0.35)]' : 'text-ink-3 hover:text-ink-2'
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Pagination({ pagination, onPage }: { pagination?: P; onPage: (p: number) => void }) {
+  if (!pagination || pagination.totalPages <= 1) return null;
+  const { page, totalPages, total } = pagination;
+  return (
+    <div className="flex items-center justify-between gap-4 pt-4 text-sm text-ink-3">
+      <span className="tabular-nums">
+        Page {page} of {totalPages} · {total} total
+      </span>
+      <div className="flex gap-1.5">
+        <button
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-line px-2.5 hover:border-line-strong hover:text-ink disabled:opacity-40"
+          disabled={page <= 1}
+          onClick={() => onPage(page - 1)}
+        >
+          <ChevronLeft className="size-4" /> Prev
+        </button>
+        <button
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-line px-2.5 hover:border-line-strong hover:text-ink disabled:opacity-40"
+          disabled={page >= totalPages}
+          onClick={() => onPage(page + 1)}
+        >
+          Next <ChevronRight className="size-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
