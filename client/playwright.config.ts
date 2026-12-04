@@ -6,6 +6,8 @@ export default defineConfig({
   testDir: './e2e',
   // Named *.e2e.ts (not *.spec.ts) so the backend's Jest run at the repo root doesn't pick them up.
   testMatch: '**/*.e2e.ts',
+  // Deletes the users, projects and skills the suite created (see e2e/global-teardown.ts).
+  globalTeardown: './e2e/global-teardown.ts',
   fullyParallel: false,
   workers: 1,
   timeout: 60_000,

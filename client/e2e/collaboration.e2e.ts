@@ -189,10 +189,10 @@ test('an admin sees platform stats and promotes the new member', async ({ browse
   await expect(admin.getByText(`${memberName} is now a leader`)).toBeVisible();
 
   await admin.getByRole('link', { name: 'Skill catalogue' }).click();
-  await admin.getByLabel('Name').fill(`Skill ${id}`);
+  await admin.getByLabel('Name').fill(`E2E skill ${id}`);
   await admin.getByLabel('Category').fill('Testing');
   await admin.getByRole('button', { name: 'Add skill' }).click();
-  await expect(admin.getByText(`Skill ${id} added to the catalogue`)).toBeVisible();
+  await expect(admin.getByText(`E2E skill ${id} added to the catalogue`)).toBeVisible();
   await admin.context().close();
 
   // the promoted user now gets leader navigation after their session refreshes
