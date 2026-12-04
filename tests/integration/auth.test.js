@@ -134,3 +134,23 @@ describe('CORS', () => {
     expect(other.headers['access-control-allow-origin']).toBeUndefined();
   });
 });
+
+describe('GET /api/v1/auth/session', () => {
+  test('answers 200 with user null when signed out or the cookie is invalid', async () => {
+    const anon = await request(app).get('/api/v1/auth/session');
+    expect(anon.status).toBe(200);
+    expect(anon.body.data.user).toBeNull();
+
+    const bad = await request(app).get('/api/v1/auth/session').set('Cookie', 'token=garbage');
+    expect(bad.status).toBe(200);
+    expect(bad.body.data.user).toBeNull();
+  });
+
+  test('returns the signed-in user without the password hash', async () => {
+    const user = await createUser({ role: 'LEADER' });
+    const agent = await loginAs(user);
+    const res = await agent.get('/api/v1/auth/session');
+    expect(res.status).toBe(200);
+    expect(res.body.data.user).toEqual({ id: user.id, name: user.name, email: user.email, role: 'LEADER' });
+  });
+});

@@ -25,7 +25,6 @@ export default function NotificationsPage() {
     <>
       <PageHeader
         title="Notifications"
-        description="Invitations, task changes, messages and deadlines from your projects."
         actions={
           <Button variant="secondary" icon={<CheckCheck className="size-4" />} onClick={() => markAll.mutate()} loading={markAll.isPending} disabled={!data?.unreadCount}>
             Mark all as read

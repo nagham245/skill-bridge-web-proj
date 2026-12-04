@@ -2,6 +2,7 @@ const { z } = require('zod');
 const prisma = require('../config/prisma');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
+const { disconnectUser } = require('../utils/realtime');
 
 const userSelect = {
   id: true,
@@ -64,6 +65,7 @@ const updateUserRole = asyncHandler(async (req, res) => {
     data: { role },
     select: userSelect,
   });
+  disconnectUser(id);
 
   res.json({ success: true, data: { user } });
 });
@@ -83,6 +85,7 @@ const deleteUser = asyncHandler(async (req, res) => {
   }
 
   await prisma.user.delete({ where: { id } });
+  disconnectUser(id);
   res.json({ success: true, message: 'User deleted' });
 });
 

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Bell,
   BarChart3,
   CheckSquare,
   Compass,
@@ -23,7 +22,7 @@ import {
   X,
   Crown,
 } from 'lucide-react';
-import { Logo } from '@/components/brand/Logo';
+import { Logo, LogoMark } from '@/components/brand/Logo';
 import { Avatar } from '@/components/ui/Avatar';
 import { Menu, MenuItem } from '@/components/ui/Menu';
 import { IconButton } from '@/components/ui/Button';
@@ -47,7 +46,6 @@ interface NavItem {
 function useNavSections() {
   const user = useUser();
   const { data } = useQuery({ queryKey: qk.dashboard, queryFn: analyticsApi.me, staleTime: 30_000 });
-  const canCreate = user.role === 'LEADER' || user.role === 'ADMIN';
   const leads = (data?.projects.leading ?? 0) > 0;
 
   const sections: { title?: string; items: NavItem[] }[] = [
@@ -60,18 +58,11 @@ function useNavSections() {
         { to: '/messages', label: 'Messages', icon: MessagesSquare },
         { to: '/people', label: 'People', icon: Users },
         { to: '/invitations', label: 'Invitations', icon: Mail, badge: data?.pendingInvitations },
-        { to: '/notifications', label: 'Notifications', icon: Bell, badge: data?.unreadNotifications },
       ],
     },
   ];
-  if (canCreate || leads) {
-    sections.push({
-      title: 'Leading',
-      items: [
-        { to: '/leader', label: 'Leader dashboard', icon: Crown },
-        ...(canCreate ? [{ to: '/projects/new', label: 'New project', icon: Plus }] : []),
-      ],
-    });
+  if (user.role === 'LEADER' || user.role === 'ADMIN' || leads) {
+    sections.push({ title: 'Leading', items: [{ to: '/leader', label: 'Leader dashboard', icon: Crown }] });
   }
   if (user.role === 'ADMIN') {
     sections.push({
@@ -84,32 +75,37 @@ function useNavSections() {
       ],
     });
   }
-  sections.push({
-    title: 'Account',
-    items: [
-      { to: '/profile', label: 'Profile', icon: User },
-      { to: '/settings', label: 'Settings', icon: Settings },
-    ],
-  });
   return sections;
 }
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const sections = useNavSections();
-  const { logout } = useAuth();
-  const navigate = useNavigate();
+  const user = useUser();
+  const canCreate = user.role === 'LEADER' || user.role === 'ADMIN';
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-16 items-center px-5">
+      <div className="flex h-16 items-center px-6">
         <Link to="/dashboard" onClick={onNavigate} aria-label="SkillBridge dashboard">
           <Logo />
         </Link>
       </div>
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 pt-2 pb-4" aria-label="Main">
+      {canCreate && (
+        <div className="px-4 pt-2">
+          <Link
+            to="/projects/new"
+            onClick={onNavigate}
+            className="flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-500 text-sm font-medium text-white shadow-[0_8px_24px_-10px_rgb(67_102_241/0.8)] transition-[background-color,transform] hover:bg-brand-600 active:scale-[0.98]"
+          >
+            <Plus className="size-4" aria-hidden />
+            New project
+          </Link>
+        </div>
+      )}
+      <nav className="flex-1 space-y-6 overflow-y-auto px-4 pt-5 pb-4" aria-label="Main">
         {sections.map((section, i) => (
           <div key={section.title ?? i}>
-            {section.title && <p className="label-eyebrow mb-1.5 px-3">{section.title}</p>}
-            <ul className="space-y-0.5">
+            {section.title && <p className="label-eyebrow mb-2 px-3">{section.title}</p>}
+            <ul className="space-y-1">
               {section.items.map((item) => (
                 <li key={item.to}>
                   <NavLink
@@ -118,15 +114,14 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                     onClick={onNavigate}
                     className={({ isActive }) =>
                       cn(
-                        'group relative flex h-9 items-center gap-3 rounded-lg px-3 text-[13.5px] font-medium transition-colors',
-                        isActive ? 'bg-brand-500/14 text-ink' : 'text-ink-2 hover:bg-white/[0.04] hover:text-ink'
+                        'group flex h-10 items-center gap-3 rounded-xl px-3 text-[13.5px] font-medium transition-colors',
+                        isActive ? 'bg-brand-500/15 text-ink shadow-[inset_0_0_0_1px_rgb(67_102_241/0.25)]' : 'text-ink-2 hover:bg-white/[0.04] hover:text-ink'
                       )
                     }
                   >
                     {({ isActive }) => (
                       <>
-                        {isActive && <span className="absolute top-2 bottom-2 left-0 w-[3px] rounded-r bg-brand-400" aria-hidden />}
-                        <item.icon className={cn('size-[17px]', isActive ? 'text-brand-300' : 'text-ink-3 group-hover:text-ink-2')} />
+                        <item.icon className={cn('size-[18px] transition-colors', isActive ? 'text-brand-300' : 'text-ink-3 group-hover:text-ink-2')} />
                         <span className="flex-1 truncate">{item.label}</span>
                         {!!item.badge && (
                           <span className="min-w-5 rounded-full bg-brand-500 px-1.5 text-center text-[11px] leading-5 font-semibold text-white tabular-nums">
@@ -138,25 +133,23 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   </NavLink>
                 </li>
               ))}
-              {section.title === 'Account' && (
-                <li>
-                  <button
-                    onClick={async () => {
-                      onNavigate?.();
-                      await logout();
-                      navigate('/login');
-                    }}
-                    className="flex h-9 w-full items-center gap-3 rounded-lg px-3 text-[13.5px] font-medium text-ink-2 transition-colors hover:bg-white/[0.04] hover:text-ink"
-                  >
-                    <LogOut className="size-[17px] text-ink-3" />
-                    Sign out
-                  </button>
-                </li>
-              )}
             </ul>
           </div>
         ))}
       </nav>
+      <div className="p-4">
+        <Link
+          to="/profile"
+          onClick={onNavigate}
+          className="flex items-center gap-3 rounded-2xl border border-line bg-surface-2/60 p-3 transition-colors hover:border-line-strong"
+        >
+          <Avatar id={user.id} name={user.name} size="sm" />
+          <span className="min-w-0 leading-tight">
+            <span className="block truncate text-[13px] font-medium">{user.name}</span>
+            <span className="block text-[11px] text-ink-3">{ROLE_LABEL[user.role]}</span>
+          </span>
+        </Link>
+      </div>
     </div>
   );
 }
@@ -169,10 +162,13 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
   const [q, setQ] = useState('');
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-canvas/85 px-4 backdrop-blur-md sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 bg-canvas/80 px-4 backdrop-blur-md sm:px-6">
       <IconButton label="Open navigation" className="lg:hidden" onClick={onMenu}>
         <MenuIcon className="size-5" />
       </IconButton>
+      <Link to="/dashboard" className="lg:hidden" aria-label="SkillBridge dashboard">
+        <LogoMark className="size-7" />
+      </Link>
       <form
         role="search"
         className="relative hidden max-w-md flex-1 sm:block"
@@ -188,7 +184,7 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
           type="search"
           placeholder="Search projects…"
           aria-label="Search projects"
-          className="field h-9 border-transparent bg-surface pl-9"
+          className="field h-10 rounded-xl border-transparent bg-surface pl-9"
         />
       </form>
       <div className="ml-auto flex items-center gap-1.5">
@@ -206,13 +202,10 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
               onClick={toggle}
               aria-expanded={open}
               aria-haspopup="menu"
-              className="ml-1 flex items-center gap-2.5 rounded-lg py-1 pr-2 pl-1 transition-colors hover:bg-white/[0.04]"
+              aria-label={`${user.name}, account menu`}
+              className="ml-1 flex items-center rounded-full p-1 transition-colors hover:bg-white/[0.04]"
             >
               <Avatar id={user.id} name={user.name} size="sm" />
-              <span className="hidden text-left leading-tight md:block">
-                <span className="block max-w-36 truncate text-[13px] font-medium">{user.name}</span>
-                <span className="block text-[11px] text-ink-3">{ROLE_LABEL[user.role]}</span>
-              </span>
             </button>
           )}
         >
@@ -280,7 +273,7 @@ export function AppLayout() {
       <a href="#main" className="sr-only z-50 rounded bg-brand-500 px-3 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to content
       </a>
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-line bg-surface lg:block">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-line/70 bg-surface/70 lg:block">
         <Sidebar />
       </aside>
       {drawer.mounted && (

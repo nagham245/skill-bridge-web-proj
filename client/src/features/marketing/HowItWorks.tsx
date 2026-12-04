@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
-import { CheckSquare, FileText, FolderPlus, ListChecks, Mail, MessagesSquare, Plus, TrendingUp } from 'lucide-react';
+import { FileText, FolderPlus, ListChecks, Mail, MessagesSquare, Plus, TrendingUp } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Reveal } from '@/components/ui/Reveal';
 import { cn } from '@/components/ui/cn';
@@ -156,12 +156,6 @@ export function HowItWorks() {
             );
           })}
         </ol>
-        <Reveal delay={200} className="mt-10 flex justify-center">
-          <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/60 px-4 py-2 text-[13px] text-ink-2">
-            <CheckSquare className="size-4 text-ok" aria-hidden />
-            Everything above happens inside SkillBridge, nothing to install.
-          </p>
-        </Reveal>
       </div>
     </section>
   );

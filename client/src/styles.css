@@ -144,13 +144,13 @@
 
 @layer components {
   .card {
-    @apply min-w-0 rounded-xl border border-line bg-surface shadow-(--shadow-card);
+    @apply min-w-0 rounded-2xl border border-line/80 bg-surface shadow-(--shadow-card);
   }
   .label-eyebrow {
     @apply text-[11px] font-semibold tracking-[0.08em] text-ink-3 uppercase;
   }
   .field {
-    @apply block w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm text-ink placeholder:text-ink-3 transition-colors outline-none hover:border-line-strong focus:border-brand-400 focus:ring-2 focus:ring-brand-500/25 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply block w-full rounded-xl border border-line bg-surface-2 px-3 py-2 text-sm text-ink placeholder:text-ink-3 transition-colors outline-none hover:border-line-strong focus:border-brand-400 focus:ring-2 focus:ring-brand-500/25 disabled:cursor-not-allowed disabled:opacity-60;
   }
   .field[aria-invalid='true'] {
     @apply border-danger/70 focus:ring-danger/20;

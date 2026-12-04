@@ -10,7 +10,7 @@ export function Card({ className, children, as: As = 'section' }: { className?: 
 
 export function CardHeader({ title, description, action, className }: { title: ReactNode; description?: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <div className={cn('flex items-start justify-between gap-4 px-5 pt-4.5 pb-3', className)}>
+    <div className={cn('flex items-start justify-between gap-4 px-6 pt-5 pb-3', className)}>
       <div className="min-w-0">
         <h2 className="text-[15px] font-semibold">{title}</h2>
         {description && <p className="mt-0.5 text-[13px] text-ink-3">{description}</p>}
@@ -25,7 +25,7 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: Re
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow && <div className="mb-1.5">{eyebrow}</div>}
-        <h1 className="text-[22px] font-semibold tracking-tight sm:text-2xl">{title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">{title}</h1>
         {description && <p className="mt-1 text-sm text-ink-3">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
@@ -43,20 +43,20 @@ export function StatCard({ label, value, hint, icon, tone = 'brand', to }: { lab
   }[tone];
   const body = (
     <>
-      <div className="flex items-center justify-between">
-        <p className="text-[13px] text-ink-3">{label}</p>
-        {icon && <span className={cn('grid size-8 place-items-center rounded-lg', toneCls)}>{icon}</span>}
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[12.5px] leading-snug text-ink-3 sm:text-[13px]">{label}</p>
+        {icon && <span className={cn('grid size-8 shrink-0 place-items-center rounded-xl sm:size-9', toneCls)}>{icon}</span>}
       </div>
-      <p className="mt-2 text-[26px] leading-none font-semibold tracking-tight tabular-nums">{value}</p>
+      <p className="mt-3 text-2xl leading-none sm:text-[28px] font-semibold tracking-tight tabular-nums">{value}</p>
       {hint && <div className="mt-2 text-xs text-ink-3">{hint}</div>}
     </>
   );
   return to ? (
-    <NavLink to={to} className="card block p-4.5 transition-colors hover:border-line-strong hover:bg-surface-2/60">
+    <NavLink to={to} className="card block p-4 sm:p-5 transition-[border-color,background-color,transform] duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:bg-surface-2/60">
       {body}
     </NavLink>
   ) : (
-    <div className="card p-4.5">{body}</div>
+    <div className="card p-4 sm:p-5">{body}</div>
   );
 }
 
@@ -170,7 +170,7 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
           onClick={() => onChange(o.value)}
           className={cn(
             'h-7.5 shrink-0 rounded-md px-3 text-[13px] font-medium transition-colors',
-            value === o.value ? 'bg-brand-500/20 text-brand-100 shadow-[inset_0_0_0_1px_rgb(141_123_247/0.35)]' : 'text-ink-3 hover:text-ink-2'
+            value === o.value ? 'bg-brand-500/20 text-brand-100 shadow-[inset_0_0_0_1px_rgb(67_102_241/0.35)]' : 'text-ink-3 hover:text-ink-2'
           )}
         >
           {o.label}

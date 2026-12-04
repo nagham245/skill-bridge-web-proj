@@ -50,7 +50,7 @@ export default function InvitationsPage() {
 
   return (
     <>
-      <PageHeader title="Invitations" description="Project leaders invite you to join their teams. Accepting adds you as a member." />
+      <PageHeader title="Invitations" />
       <div className="mb-4">
         <Segmented
           label="Invitation status"

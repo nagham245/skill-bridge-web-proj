@@ -44,6 +44,8 @@ const paged = async <K extends string, T>(key: K, promise: Promise<{ data: unkno
 // ---------- auth ----------
 export const authApi = {
   me: () => request<{ user: SessionUser }>('GET', '/auth/me', { skipAuthRedirect: true }).then((r) => r.data.user),
+  /** Current session or null when signed out (always 200, so no console error for visitors). */
+  session: () => request<{ user: SessionUser | null }>('GET', '/auth/session', { skipAuthRedirect: true }).then((r) => r.data.user),
   login: (body: { email: string; password: string }) => api.post<{ user: SessionUser }>('/auth/login', body).then((r) => r.data.user),
   register: (body: { name: string; email: string; password: string; role: 'MEMBER' | 'LEADER' }) =>
     api.post<{ user: SessionUser }>('/auth/register', body).then((r) => r.data.user),

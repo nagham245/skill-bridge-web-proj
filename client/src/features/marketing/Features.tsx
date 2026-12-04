@@ -1,21 +1,12 @@
 import { useState, type ComponentType, type ReactNode } from 'react';
 import {
-  AtSign,
   BarChart3,
-  Bell,
-  CalendarClock,
   CheckCircle2,
-  CheckSquare,
-  Circle,
-  CircleDot,
   Crown,
-  FolderKanban,
   MessagesSquare,
   Plus,
   SendHorizontal,
   User,
-  UserPlus,
-  Users,
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Reveal, trackPointer } from '@/components/ui/Reveal';
@@ -25,111 +16,6 @@ import { CREW } from './Hero';
 import { Accent, SectionHeading } from './SectionHeading';
 
 /* ---------------- card illustrations (each receives `on` once the card is visible) ---------------- */
-
-// Back to front: the last entry is the card on top of the stack.
-const PROJECTS = [
-  { name: 'Study Planner', status: 'Completed', tone: 'text-ok bg-ok/12' },
-  { name: 'Robotics Club Site', status: 'Open', tone: 'text-info bg-info/12' },
-  { name: 'Campus Events App', status: 'In progress', tone: 'text-warn bg-warn/12' },
-];
-
-function ProjectsArt({ on }: { on: boolean }) {
-  const pct = useCountUp(68, on);
-  return (
-    <div className="relative mx-auto h-full max-w-md">
-      {PROJECTS.map((p, i) => (
-        <div
-          key={p.name}
-          className="glass absolute inset-x-0 rounded-xl p-4 shadow-(--shadow-pop) transition-transform duration-500 group-hover:-translate-y-1"
-          style={{
-            top: `${i * 18}px`,
-            transform: `scale(${1 - (2 - i) * 0.05})`,
-            zIndex: i,
-            opacity: i === 2 ? 1 : 0.55 + i * 0.15,
-          }}
-        >
-          <div className="flex items-center gap-3">
-            <span className="grid size-8 place-items-center rounded-lg bg-brand-500/20 text-brand-200">
-              <FolderKanban className="size-4" />
-            </span>
-            <p className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{p.name}</p>
-            <span className={cn('rounded-full px-2 py-0.5 text-[10.5px] font-medium', p.tone)}>{p.status}</span>
-          </div>
-          {i === 2 && (
-            <>
-              <div className="mt-4 flex items-center justify-between text-[11px] text-ink-3">
-                <span>Progress</span>
-                <span className="text-ink tabular-nums">{pct}%</span>
-              </div>
-              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
-                <div className="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-300 " style={{ width: `${pct}%` }} />
-              </div>
-              <div className="mt-3 flex -space-x-1.5">
-                {CREW.slice(0, 4).map((c) => (
-                  <Avatar key={c.id} name={c.name} id={c.id} size="xs" className="ring-2 ring-surface-2" />
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function TasksArt({ on }: { on: boolean }) {
-  const s = useCycle(3, 2000, on);
-  const states = [
-    { label: 'To do', icon: Circle, cls: 'text-ink-2 bg-white/[0.06]' },
-    { label: 'In progress', icon: CircleDot, cls: 'text-warn bg-warn/12' },
-    { label: 'Done', icon: CheckCircle2, cls: 'text-ok bg-ok/12' },
-  ];
-  const st = states[s];
-  return (
-    <div className="space-y-2">
-      <div className="glass rounded-xl p-3">
-        <div className="flex items-center justify-between">
-          <span className="text-[12.5px] font-medium">Build sign-up form</span>
-          <span key={s} className={cn('inline-flex animate-scale-in items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-medium', st.cls)}>
-            <st.icon className="size-3" />
-            {st.label}
-          </span>
-        </div>
-        <div className="mt-2 flex items-center gap-2 text-[11px] text-ink-3">
-          <Avatar name={CREW[3].name} id={CREW[3].id} size="xs" className="size-4 text-[7px]" />
-          <CalendarClock className="size-3" /> Due in 3 days
-          <span className="ml-auto text-[#ff9aa5]">High</span>
-        </div>
-      </div>
-      <div className="flex items-center gap-2 rounded-xl border border-dashed border-white/10 px-3 py-2 text-[11.5px] text-ink-3">
-        <Plus className="size-3.5" /> Add task
-      </div>
-    </div>
-  );
-}
-
-function TeamArt() {
-  return (
-    <div className="relative mx-auto grid size-36 place-items-center">
-      <span className="absolute inset-0 rounded-full border border-dashed border-brand-300/20" />
-      <span className="absolute inset-5 rounded-full border border-brand-300/15" />
-      <div className="absolute inset-0 animate-spin-slow">
-        {CREW.slice(1, 5).map((c, i) => (
-          <span key={c.id} className="absolute top-1/2 left-1/2" style={{ transform: `rotate(${i * 90}deg) translateX(72px)` }}>
-            <span className="-mt-3 -ml-3 block animate-spin-slow [animation-direction:reverse]">
-              <span className="block" style={{ transform: `rotate(-${i * 90}deg)` }}>
-                <Avatar name={c.name} id={c.id} size="xs" className="ring-2 ring-canvas" />
-              </span>
-            </span>
-          </span>
-        ))}
-      </div>
-      <span className="relative grid size-12 place-items-center rounded-full bg-brand-500 text-white shadow-[0_0_30px_-4px_rgb(67_102_241/0.9)]">
-        <Users className="size-5" />
-      </span>
-    </div>
-  );
-}
 
 const CHAT = [
   { who: 1, text: 'Can someone review the API routes?', me: false },
@@ -160,37 +46,6 @@ function ChatArt({ on }: { on: boolean }) {
         <span className="flex-1">Message the team…</span>
         <SendHorizontal className="size-3.5 text-brand-300" />
       </div>
-    </div>
-  );
-}
-
-const ALERTS = [
-  { icon: UserPlus, title: 'Invitation to Campus Events', meta: 'Invitation', tone: 'text-brand-200 bg-brand-500/15' },
-  { icon: CheckSquare, title: 'Task assigned: Build sign-up form', meta: 'Task assigned', tone: 'text-ok bg-ok/12' },
-  { icon: AtSign, title: 'New message from Omar', meta: 'Message', tone: 'text-info bg-info/12' },
-  { icon: CalendarClock, title: '“Write tests” is due tomorrow', meta: 'Deadline', tone: 'text-warn bg-warn/12' },
-];
-
-function NotificationsArt({ on }: { on: boolean }) {
-  const top = useCycle(ALERTS.length, 2400, on);
-  const list = [0, 1, 2].map((k) => ALERTS[(top + k) % ALERTS.length]);
-  return (
-    <div className="relative h-full">
-      {list.map((a, k) => (
-        <div
-          key={`${top}-${k}`}
-          className={cn('glass absolute inset-x-0 flex items-center gap-3 rounded-xl px-3 py-2.5 shadow-(--shadow-pop)', k === 0 && 'animate-drop-in')}
-          style={{ top: `${k * 14}px`, transform: `scale(${1 - k * 0.05})`, zIndex: 3 - k, opacity: 1 - k * 0.3 }}
-        >
-          <span className={cn('grid size-8 shrink-0 place-items-center rounded-lg', a.tone)}>
-            <a.icon className="size-4" />
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-[12.5px] font-medium">{a.title}</p>
-            <p className="text-[10.5px] text-ink-3">{a.meta} · just now</p>
-          </div>
-        </div>
-      ))}
     </div>
   );
 }
@@ -269,61 +124,26 @@ interface Feature {
   icon: ComponentType<{ className?: string }>;
   title: string;
   text: string;
-  className?: string;
-  artClass: string;
   art: (on: boolean) => ReactNode;
 }
 
 const FEATURES: Feature[] = [
   {
-    icon: FolderKanban,
-    title: 'Project management',
-    text: 'Create projects with the skills they need, set visibility and status, and run several at once without losing track.',
-    className: 'md:col-span-2',
-    artClass: 'h-44',
-    art: (on) => <ProjectsArt on={on} />,
-  },
-  {
     icon: MessagesSquare,
     title: 'Real-time chat',
-    text: 'Every project has its own chat with full history. Messages arrive instantly for everyone on the team.',
-    className: 'lg:row-span-2',
-    artClass: 'h-64 lg:h-[23rem]',
+    text: 'Each project has its own chat. Messages and alerts arrive instantly.',
     art: (on) => <ChatArt on={on} />,
-  },
-  {
-    icon: CheckSquare,
-    title: 'Task management',
-    text: 'A shared board with priorities, assignees and deadlines, plus reminders before work is late.',
-    artClass: 'h-32',
-    art: (on) => <TasksArt on={on} />,
-  },
-  {
-    icon: Users,
-    title: 'Team collaboration',
-    text: 'Invite people whose skills fit, see who covers what, and keep the whole team on the same page.',
-    artClass: 'h-40',
-    art: () => <TeamArt />,
-  },
-  {
-    icon: Bell,
-    title: 'Notifications',
-    text: 'Invitations, assignments, messages and deadlines show up the moment they happen.',
-    artClass: 'h-36',
-    art: (on) => <NotificationsArt on={on} />,
   },
   {
     icon: BarChart3,
     title: 'Progress tracking',
-    text: 'Completion, overdue work and per-member contribution for every project you are part of.',
-    artClass: 'h-36',
+    text: 'Completion, overdue work and each member’s contribution at a glance.',
     art: (on) => <ProgressArt on={on} />,
   },
   {
     icon: Crown,
-    title: 'Member and leader roles',
-    text: 'Clear permissions for each role, so the right people can make the right changes.',
-    artClass: 'h-40',
+    title: 'Clear roles',
+    text: 'Admins, leaders and members each see and change only what they should.',
     art: () => <RolesArt />,
   },
 ];
@@ -331,7 +151,7 @@ const FEATURES: Feature[] = [
 function FeatureCard({ f, index }: { f: Feature; index: number }) {
   const [ref, on] = useInView<HTMLDivElement>({ threshold: 0.3 });
   return (
-    <Reveal delay={(index % 3) * 90} className={cn('h-full', f.className)}>
+    <Reveal delay={index * 90} className="h-full">
       <div
         ref={ref}
         onPointerMove={trackPointer}
@@ -346,7 +166,7 @@ function FeatureCard({ f, index }: { f: Feature; index: number }) {
             <p className="mt-1.5 text-sm leading-relaxed text-ink-3">{f.text}</p>
           </div>
         </div>
-        <div className={cn('relative mt-6 shrink-0 grow', f.artClass)} aria-hidden={index !== 6}>
+        <div className="relative mt-6 h-44 shrink-0 grow" aria-hidden={index !== 2}>
           {f.art(on)}
         </div>
       </div>
@@ -366,9 +186,8 @@ export function Features() {
               Everything your team needs, <Accent>in one workspace</Accent>
             </>
           }
-          text="From the first invitation to the final task, SkillBridge keeps projects, people and conversations connected."
         />
-        <div className="mt-16 grid auto-rows-auto gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-16 grid gap-4 md:grid-cols-3">
           {FEATURES.map((f, i) => (
             <FeatureCard key={f.title} f={f} index={i} />
           ))}

@@ -9,7 +9,7 @@ Stack: Node.js, Express 5, PostgreSQL with Prisma, Zod validation, JWT in an HTT
 
 ## Features
 
-- Accounts with three roles (`ADMIN`, `LEADER`, `MEMBER`), bcrypt passwords, cookie sessions, rate-limited login and registration
+- Accounts with three roles (`ADMIN`, `LEADER`, `MEMBER`), bcrypt passwords, cookie sessions, API rate limiting (stricter on login and registration)
 - Profiles with bio, availability, interests and skills with proficiency levels
 - Member discovery with multi-criteria filters and pagination
 - Projects with categories, required skills, status and public/private visibility

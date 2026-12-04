@@ -13,4 +13,8 @@ const emitToProject = (projectId, event, payload) =>
 const removeUserFromProjectRoom = (userId, projectId) =>
   io?.in(`user:${userId}`).socketsLeave(`project:${projectId}`);
 
-module.exports = { setIO, emitToUser, emitToProject, removeUserFromProjectRoom };
+// Sockets keep the user (and role) they authenticated with, so they are closed
+// when the account changes role or is deleted; the client reconnects with fresh access.
+const disconnectUser = (userId) => io?.in(`user:${userId}`).disconnectSockets(true);
+
+module.exports = { setIO, emitToUser, emitToProject, removeUserFromProjectRoom, disconnectUser };

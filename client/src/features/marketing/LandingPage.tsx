@@ -3,7 +3,6 @@ import { Navbar } from './Navbar';
 import { Hero } from './Hero';
 import { HowItWorks } from './HowItWorks';
 import { Features } from './Features';
-import { WhySkillBridge } from './WhySkillBridge';
 import { FinalCta, Footer } from './Closing';
 
 /** Public marketing page. The real product (dashboards etc.) lives behind authentication. */
@@ -25,7 +24,6 @@ export default function LandingPage() {
         <Hero />
         <HowItWorks />
         <Features />
-        <WhySkillBridge />
         <FinalCta />
       </main>
       <Footer />

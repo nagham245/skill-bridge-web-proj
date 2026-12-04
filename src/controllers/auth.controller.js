@@ -19,6 +19,10 @@ const loginSchema = z.object({
 
 const isProd = process.env.NODE_ENV === 'production';
 
+// Compared against when the email is unknown, so a login takes the same time
+// whether or not the account exists (no user enumeration by timing)
+const DUMMY_HASH = bcrypt.hashSync('timing-equaliser-not-a-real-password', 12);
+
 const cookieOptions = {
   httpOnly: true,
   secure: isProd,
@@ -56,8 +60,8 @@ const login = asyncHandler(async (req, res) => {
   const { email, password } = loginSchema.parse(req.body ?? {});
 
   const user = await prisma.user.findUnique({ where: { email } });
-  const valid = user && (await bcrypt.compare(password, user.passwordHash));
-  if (!valid) throw new ApiError(401, 'Invalid email or password');
+  const valid = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
+  if (!user || !valid) throw new ApiError(401, 'Invalid email or password');
 
   sendToken(res, { id: user.id, name: user.name, email: user.email, role: user.role }, 200);
 });
@@ -83,4 +87,20 @@ const me = asyncHandler(async (req, res) => {
   res.json({ success: true, data: { user } });
 });
 
-module.exports = { register, login, logout, me };
+// Session check for the frontend: answers 200 with user null when signed out,
+// so a visitor who is not logged in does not produce a 401 error in the browser console
+const session = asyncHandler(async (req, res) => {
+  const { token } = req.cookies;
+  let user = null;
+  if (token) {
+    try {
+      const { id } = jwt.verify(token, process.env.JWT_SECRET);
+      user = await prisma.user.findUnique({ where: { id }, select: { id: true, name: true, email: true, role: true } });
+    } catch {
+      user = null;
+    }
+  }
+  res.json({ success: true, data: { user } });
+});
+
+module.exports = { register, login, logout, me, session };

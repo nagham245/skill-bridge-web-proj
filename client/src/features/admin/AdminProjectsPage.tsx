@@ -53,7 +53,7 @@ export default function AdminProjectsPage() {
 
   return (
     <>
-      <PageHeader title="Projects" description="All projects on the platform, including private ones. Admins can act as leader on every project." />
+      <PageHeader title="Projects" description="All projects, including private ones." />
       <div className="card mb-5 flex flex-wrap gap-2 p-3">
         <div className="relative w-full sm:w-72">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" />

@@ -19,7 +19,7 @@ export default function AnalyticsTab() {
 
   if (isPending)
     return (
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {Array.from({ length: 8 }, (_, i) => (
           <Skeleton key={i} className={cn('rounded-xl', i < 4 ? 'h-28' : 'h-64 sm:col-span-2')} />
         ))}
@@ -30,7 +30,7 @@ export default function AnalyticsTab() {
   const t = a.tasks;
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Tasks" value={t.total} icon={<ClipboardList className="size-4" />} hint={`${t.byStatus.DONE} done`} />
         <StatCard label="Overdue" value={t.overdue} icon={<AlertTriangle className="size-4" />} tone={t.overdue ? 'danger' : 'ok'} hint="Not done, past deadline" />
         <StatCard label="Due in 7 days" value={t.dueNext7Days} icon={<CalendarClock className="size-4" />} tone="warn" />

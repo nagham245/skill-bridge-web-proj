@@ -70,7 +70,6 @@ export default function LoginPage() {
         <Button type="submit" className="w-full" size="lg" loading={formState.isSubmitting}>
           Sign in
         </Button>
-        <p className="text-center text-xs text-ink-3">Forgot your password? Password reset is not available in SkillBridge yet.</p>
       </form>
     </AuthLayout>
   );

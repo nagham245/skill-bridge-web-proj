@@ -23,14 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const { data, isPending, error, refetch } = useQuery({
     queryKey: qk.me,
-    queryFn: async () => {
-      try {
-        return await authApi.me();
-      } catch (err) {
-        if (err instanceof ApiError && err.status === 401) return null;
-        throw err;
-      }
-    },
+    queryFn: authApi.session,
     staleTime: 5 * 60_000,
     retry: (count, err) => !(err instanceof ApiError && err.status < 500) && count < 2,
   });
