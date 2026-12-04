@@ -1,0 +1,115 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* surfaces: deep navy to charcoal */
+  --color-canvas: #0a0f1e;
+  --color-surface: #10172b;
+  --color-surface-2: #151d35;
+  --color-surface-3: #1b2442;
+  --color-line: #222c4a;
+  --color-line-strong: #2e3a60;
+
+  /* text */
+  --color-ink: #eef0f8;
+  --color-ink-2: #b4bad0;
+  --color-ink-3: #7d86a3;
+
+  /* brand blue (primary #4366F1, from the approved design reference) */
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #dde5ff;
+  --color-brand-200: #bccbff;
+  --color-brand-300: #97aefb;
+  --color-brand-400: #6d8af6;
+  --color-brand-500: #4366f1;
+  --color-brand-600: #3554d8;
+  --color-brand-700: #2b44b2;
+
+  /* status */
+  --color-ok: #34c38f;
+  --color-warn: #e9a23b;
+  --color-danger: #ef5d6c;
+  --color-info: #5aa7ef;
+
+  /* chart series (validated for the dark surface) */
+  --color-series-todo: #9a86f2;
+  --color-series-progress: #c8882a;
+  --color-series-done: #1e9e78;
+
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 18px 50px -12px rgb(0 0 0 / 0.65);
+
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-in: fade-in 0.2s ease-out both;
+  --animate-scale-in: scale-in 0.18s ease-out both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes scale-in {
+    from { opacity: 0; transform: scale(0.97) translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100dvh;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-brand-500) 55%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-300);
+    outline-offset: 2px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+}
+
+@layer components {
+  .card {
+    @apply min-w-0 rounded-xl border border-line bg-surface shadow-(--shadow-card);
+  }
+  .label-eyebrow {
+    @apply text-[11px] font-semibold tracking-[0.08em] text-ink-3 uppercase;
+  }
+  .field {
+    @apply block w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm text-ink placeholder:text-ink-3 transition-colors outline-none hover:border-line-strong focus:border-brand-400 focus:ring-2 focus:ring-brand-500/25 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .field[aria-invalid='true'] {
+    @apply border-danger/70 focus:ring-danger/20;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* horizontal scrollers that show their own scroll hint (e.g. TabNav) */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
