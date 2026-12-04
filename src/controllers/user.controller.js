@@ -25,8 +25,8 @@ const publicSelect = {
 
 const ownSelect = { ...publicSelect, email: true };
 
-const idParam = z.object({ id: z.coerce.number().int().positive() });
-const skillParam = z.object({ skillId: z.coerce.number().int().positive() });
+const idParam = z.object({ id: z.coerce.number().int().positive().max(2147483647) });
+const skillParam = z.object({ skillId: z.coerce.number().int().positive().max(2147483647) });
 
 const profileSchema = z
   .object({
@@ -57,7 +57,7 @@ const memberQuery = z.object({
     .string()
     .optional()
     .transform((s) => (s ? s.split(',').map((x) => Number(x.trim())) : []))
-    .pipe(z.array(z.number().int().positive()).max(10)),
+    .pipe(z.array(z.number().int().positive().max(2147483647)).max(10)),
 });
 
 const getMyProfile = asyncHandler(async (req, res) => {

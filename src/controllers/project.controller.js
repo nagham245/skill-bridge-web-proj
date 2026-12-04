@@ -3,15 +3,16 @@ const prisma = require('../config/prisma');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 const { calculateMatch } = require('../utils/matching');
+const cloudinary = require('../config/cloudinary');
 
 const STATUS = ['OPEN', 'IN_PROGRESS', 'COMPLETED', 'ARCHIVED'];
 const VISIBILITY = ['PUBLIC', 'PRIVATE'];
 const PROFICIENCY = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'];
 
-const idParam = z.object({ id: z.coerce.number().int().positive() });
+const idParam = z.object({ id: z.coerce.number().int().positive().max(2147483647) });
 
 const requiredSkillSchema = z.object({
-  skillId: z.number().int().positive(),
+  skillId: z.number().int().positive().max(2147483647),
   requiredLevel: z.enum(PROFICIENCY).default('BEGINNER'),
 });
 
@@ -54,7 +55,7 @@ const csvIds = z
   .string()
   .optional()
   .transform((s) => (s ? s.split(',').map((x) => Number(x.trim())) : []))
-  .pipe(z.array(z.number().int().positive()).max(10));
+  .pipe(z.array(z.number().int().positive().max(2147483647)).max(10));
 
 const listQuery = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -273,7 +274,22 @@ const deleteProject = asyncHandler(async (req, res) => {
   if (!existing) throw new ApiError(404, 'Project not found');
   assertCanManage(existing, req.user);
 
+  const files = await prisma.attachment.findMany({
+    where: { projectId: id },
+    select: { publicId: true, resourceType: true },
+  });
+
   await prisma.project.delete({ where: { id } });
+
+  // the database rows are gone with the project; remove the stored files too (best-effort)
+  await Promise.all(
+    files.map((f) =>
+      cloudinary.uploader
+        .destroy(f.publicId, { resource_type: f.resourceType })
+        .catch((err) => console.error('Cloudinary delete failed:', err.message))
+    )
+  );
+
   res.json({ success: true, message: 'Project deleted' });
 });
 

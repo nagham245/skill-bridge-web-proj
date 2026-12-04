@@ -1,6 +1,8 @@
 const express = require('express');
 const { protect } = require('../middleware/auth');
 const { authorize } = require('../middleware/rbac');
+const { requireMember } = require('../middleware/projectAccess');
+const { getProjectAnalytics } = require('../controllers/analytics.controller');
 const {
   createProject,
   listProjects,
@@ -23,6 +25,7 @@ router.get('/', listProjects);
 router.post('/', authorize('ADMIN', 'LEADER'), createProject);
 
 router.get('/:id/candidates', getCandidates);
+router.get('/:id/analytics', requireMember, getProjectAnalytics);
 
 router.use('/:id/tasks', taskRoutes);
 router.use('/:id/messages', messageRoutes);

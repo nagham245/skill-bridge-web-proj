@@ -6,6 +6,8 @@ const {
   cancelInvitation,
   listMembers,
   removeMember,
+  changeMemberRole,
+  transferLeadership,
 } = require('../controllers/team.controller');
 
 const router = express.Router({ mergeParams: true });
@@ -18,5 +20,7 @@ router.delete('/invitations/:invitationId', requireMember, requireLeader, cancel
 
 router.get('/members', requireMember, listMembers);
 router.delete('/members/:userId', requireMember, removeMember);
+router.patch('/members/:userId/role', requireMember, requireLeader, changeMemberRole);
+router.post('/transfer-leadership', requireMember, requireLeader, transferLeadership);
 
 module.exports = router;

@@ -8,6 +8,7 @@ const {
   listMembers,
   getMember,
 } = require('../controllers/user.controller');
+const { listMyTasks } = require('../controllers/task.controller');
 
 const router = express.Router();
 
@@ -18,6 +19,7 @@ router.get('/me', getMyProfile);
 router.patch('/me', updateMyProfile);
 router.put('/me/skills/:skillId', setMySkill);
 router.delete('/me/skills/:skillId', removeMySkill);
+router.get('/me/tasks', listMyTasks);
 
 router.get('/', listMembers);
 router.get('/:id', getMember);

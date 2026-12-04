@@ -3,7 +3,7 @@ const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 
 async function getProjectAccess(projectId, user) {
-  if (!Number.isInteger(projectId) || projectId <= 0) {
+  if (!Number.isInteger(projectId) || projectId <= 0 || projectId > 2147483647) {
     throw new ApiError(400, 'Invalid project id');
   }
 

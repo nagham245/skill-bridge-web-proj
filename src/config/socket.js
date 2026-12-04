@@ -1,11 +1,12 @@
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
-const cookie = require('cookie');
+const cookieParser = require('cookie-parser');
 const { ZodError } = require('zod');
 const prisma = require('./prisma');
 const ApiError = require('../utils/ApiError');
 const { setIO } = require('../utils/realtime');
 const { getProjectAccess } = require('../middleware/projectAccess');
+const { getAllowedOrigins } = require('./env');
 const { createMessage } = require('../services/message.service');
 
 const reply = (ack, payload) => typeof ack === 'function' && ack(payload);
@@ -19,14 +20,33 @@ const errorMessage = (err) => {
 
 function initSocket(httpServer) {
   const io = new Server(httpServer, {
-    cors: { origin: process.env.CLIENT_URL, credentials: true },
+    cors: {
+      origin: (origin, cb) => cb(null, !origin || getAllowedOrigins().includes(origin.replace(/\/$/, ''))),
+      credentials: true,
+    },
+    // CORS does not apply to WebSocket upgrades, so check the Origin here too:
+    // stops another website from opening a socket with the user's cookie
+    allowRequest: (req, cb) => {
+      const origin = req.headers.origin?.replace(/\/$/, '');
+      if (!origin) return cb(null, true);
+      let sameHost = false;
+      try {
+        sameHost = new URL(origin).host === req.headers.host;
+      } catch {
+        sameHost = false;
+      }
+      cb(null, sameHost || getAllowedOrigins().includes(origin));
+    },
   });
   setIO(io);
+
+  // parse cookies on the handshake with the same parser the REST API uses (cookie-parser)
+  io.engine.use(cookieParser());
 
   // Authenticate with the same HTTP-only cookie the REST API uses
   io.use(async (socket, next) => {
     try {
-      const { token } = cookie.parseCookie(socket.handshake.headers.cookie || '');
+      const { token } = socket.request.cookies ?? {};
       if (!token) return next(new Error('Not authenticated'));
 
       const payload = jwt.verify(token, process.env.JWT_SECRET);

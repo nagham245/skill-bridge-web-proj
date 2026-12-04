@@ -5,7 +5,7 @@ const cloudinary = require('../config/cloudinary');
 const ApiError = require('../utils/ApiError');
 const asyncHandler = require('../utils/asyncHandler');
 
-const attachmentIdParam = z.object({ attachmentId: z.coerce.number().int().positive() });
+const attachmentIdParam = z.object({ attachmentId: z.coerce.number().int().positive().max(2147483647) });
 
 const listQuery = z.object({
   page: z.coerce.number().int().min(1).default(1),

@@ -19,6 +19,13 @@ enum Proficiency {
   ADVANCED
 }
 
+enum Availability {
+  FULL_TIME
+  PART_TIME
+  WEEKENDS
+  FLEXIBLE
+}
+
 enum ProjectStatus {
   OPEN
   IN_PROGRESS
@@ -62,6 +69,8 @@ enum NotificationType {
   TASK_UPDATED
   MESSAGE
   MEMBER_REMOVED
+  ROLE_CHANGED
+  TASK_DEADLINE
 }
 
 model User {
@@ -71,7 +80,7 @@ model User {
   passwordHash        String
   role                Role            @default(MEMBER)
   bio                 String?
-  availability        String?
+  availability        Availability?
   interests           String[]        @default([])
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
@@ -118,7 +127,7 @@ model Project {
   leaderId    Int
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
-  leader      User            @relation("ProjectLeader", fields: [leaderId], references: [id], onDelete: Cascade)
+  leader      User            @relation("ProjectLeader", fields: [leaderId], references: [id], onDelete: Restrict)
   skills      ProjectSkill[]
   members     ProjectMember[]
   invitations Invitation[]
@@ -173,20 +182,21 @@ model Invitation {
 }
 
 model Task {
-  id           Int          @id @default(autoincrement())
-  projectId    Int
-  title        String
-  description  String?
-  status       TaskStatus   @default(TODO)
-  priority     TaskPriority @default(MEDIUM)
-  deadline     DateTime?
-  assignedToId Int?
-  createdById  Int?
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
-  project      Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  assignee     User?        @relation("TaskAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
-  createdBy    User?        @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  id             Int          @id @default(autoincrement())
+  projectId      Int
+  title          String
+  description    String?
+  status         TaskStatus   @default(TODO)
+  priority       TaskPriority @default(MEDIUM)
+  deadline       DateTime?
+  assignedToId   Int?
+  createdById    Int?
+  reminderSentAt DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  project        Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assignee       User?        @relation("TaskAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdBy      User?        @relation("TaskCreator", fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([projectId, status])
   @@index([assignedToId])
@@ -196,11 +206,11 @@ model Task {
 model Message {
   id        Int      @id @default(autoincrement())
   projectId Int
-  senderId  Int
+  senderId  Int?
   content   String
   createdAt DateTime @default(now())
   project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  sender    User?    @relation(fields: [senderId], references: [id], onDelete: SetNull)
 
   @@index([projectId, createdAt])
 }

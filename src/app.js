@@ -6,6 +6,7 @@ const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 
 const prisma = require('./config/prisma');
+const { getAllowedOrigins, isProd } = require('./config/env');
 const authRoutes = require('./routes/auth.routes');
 const adminRoutes = require('./routes/admin.routes');
 const userRoutes = require('./routes/user.routes');
@@ -13,18 +14,34 @@ const skillRoutes = require('./routes/skill.routes');
 const projectRoutes = require('./routes/project.routes');
 const invitationRoutes = require('./routes/invitation.routes');
 const notificationRoutes = require('./routes/notification.routes');
+const analyticsRoutes = require('./routes/analytics.routes');
+const docsRoutes = require('./routes/docs.routes');
+const { originCheck } = require('./middleware/originCheck');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
+// behind Render/Railway the client IP comes from X-Forwarded-For (used by the rate limiter)
+if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
+else if (isProd()) app.set('trust proxy', 1);
+
+// API docs need inline scripts for Swagger UI, so they get their own relaxed CSP
+app.use('/api/docs', helmet({ contentSecurityPolicy: false }), docsRoutes);
+
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+app.use(
+  cors({
+    // only the configured frontend origins may call the API with cookies
+    origin: (origin, cb) => cb(null, !origin || getAllowedOrigins().includes(origin.replace(/\/$/, ''))),
+    credentials: true,
+  })
+);
 app.use(express.json());
 app.use(cookieParser());
 if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
 
 // chat test page: development only
-if (process.env.NODE_ENV !== 'production') {
+if (!isProd()) {
   app.use('/chat-test', express.static(path.join(__dirname, 'public')));
 }
 
@@ -42,6 +59,7 @@ app.get('/api/health', async (req, res) => {
   }
 });
 
+app.use('/api/v1', originCheck);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/users', userRoutes);
@@ -49,6 +67,7 @@ app.use('/api/v1/skills', skillRoutes);
 app.use('/api/v1/projects', projectRoutes);
 app.use('/api/v1/invitations', invitationRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
+app.use('/api/v1/analytics', analyticsRoutes);
 
 app.use((req, res) => {
   res.status(404).json({
