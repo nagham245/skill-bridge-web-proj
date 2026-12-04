@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from 'react';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -34,6 +34,7 @@ import { analyticsApi } from '@/api/endpoints';
 import { qk } from '@/api/keys';
 import { ROLE_LABEL } from '@/lib/labels';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
+import { usePresence } from '@/lib/motion';
 
 interface NavItem {
   to: string;
@@ -253,11 +254,26 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
 
 export function AppLayout() {
   const [open, setOpen] = useState(false);
+  const drawer = usePresence(open, 200);
   const location = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
+  const section = location.pathname.split('/')[1];
   useEffect(() => {
     setOpen(false);
     window.scrollTo(0, 0);
   }, [location.pathname]);
+  // Soft fade when moving between areas of the app. Uses the Web Animations API so the page is not remounted.
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el || !el.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)' });
+  }, [section]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
 
   return (
     <div className="min-h-dvh lg:pl-64">
@@ -267,10 +283,13 @@ export function AppLayout() {
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-line bg-surface lg:block">
         <Sidebar />
       </aside>
-      {open && (
+      {drawer.mounted && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 animate-fade-in bg-black/60" onClick={() => setOpen(false)} aria-hidden />
-          <aside className="relative h-full w-72 max-w-[85vw] animate-fade-in border-r border-line bg-surface" aria-label="Navigation">
+          <div className={cn('absolute inset-0 bg-black/60 backdrop-blur-[2px]', drawer.closing ? 'animate-fade-out' : 'animate-fade-in')} onClick={() => setOpen(false)} aria-hidden />
+          <aside
+            className={cn('relative h-full w-72 max-w-[85vw] border-r border-line bg-surface shadow-(--shadow-pop)', drawer.closing ? 'animate-slide-out-left' : 'animate-slide-in-left')}
+            aria-label="Navigation"
+          >
             <IconButton label="Close navigation" className="absolute top-3.5 right-3" onClick={() => setOpen(false)}>
               <X className="size-5" />
             </IconButton>
@@ -279,7 +298,7 @@ export function AppLayout() {
         </div>
       )}
       <Topbar onMenu={() => setOpen(true)} />
-      <main id="main" className="mx-auto w-full max-w-[1320px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <main ref={mainRef} id="main" className="mx-auto w-full max-w-[1320px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <Outlet />
       </main>
     </div>
