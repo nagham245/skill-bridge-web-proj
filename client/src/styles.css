@@ -17,15 +17,15 @@
   --color-ink-2: #b4bad0;
   --color-ink-3: #7d86a3;
 
-  /* brand violet */
-  --color-brand-50: #f1eeff;
-  --color-brand-100: #e2dcff;
-  --color-brand-200: #c9beff;
-  --color-brand-300: #a99bff;
-  --color-brand-400: #8d7bf7;
-  --color-brand-500: #6d5ae6;
-  --color-brand-600: #5b47d6;
-  --color-brand-700: #4a39b3;
+  /* brand blue (primary #4366F1, from the approved design reference) */
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #dde5ff;
+  --color-brand-200: #bccbff;
+  --color-brand-300: #97aefb;
+  --color-brand-400: #6d8af6;
+  --color-brand-500: #4366f1;
+  --color-brand-600: #3554d8;
+  --color-brand-700: #2b44b2;
 
   /* status */
   --color-ok: #34c38f;
@@ -103,5 +103,13 @@
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* horizontal scrollers that show their own scroll hint (e.g. TabNav) */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

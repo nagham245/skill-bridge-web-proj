@@ -138,7 +138,7 @@ function Hero() {
   return (
     <section id="top" className="relative overflow-hidden pt-32 pb-20 sm:pt-40">
       <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden>
-        <div className="absolute inset-0 bg-[radial-gradient(50%_45%_at_50%_0%,rgb(109_90_230/0.22),transparent_75%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(50%_45%_at_50%_0%,rgb(67_102_241/0.22),transparent_75%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.025)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.025)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(70%_60%_at_50%_20%,black,transparent)]" />
       </div>
       <div className="mx-auto max-w-6xl px-5 text-center">
@@ -164,7 +164,7 @@ function Hero() {
         </div>
       </div>
       <div className="relative mx-auto mt-16 max-w-5xl animate-fade-up px-5 [animation-delay:260ms]">
-        <div className="pointer-events-none absolute -inset-x-10 -top-10 bottom-0 -z-10 bg-[radial-gradient(50%_50%_at_50%_40%,rgb(109_90_230/0.18),transparent_70%)]" aria-hidden />
+        <div className="pointer-events-none absolute -inset-x-10 -top-10 bottom-0 -z-10 bg-[radial-gradient(50%_50%_at_50%_40%,rgb(67_102_241/0.18),transparent_70%)]" aria-hidden />
         <BrowserFrame src={screen('dashboard')} alt="SkillBridge dashboard with tasks, projects and invitations" priority />
         <div className="absolute -bottom-6 -left-2 hidden w-60 rounded-xl border border-line-strong bg-surface-2/95 p-4 shadow-(--shadow-pop) backdrop-blur md:block lg:-left-8" aria-hidden>
           <p className="label-eyebrow">Skill match</p>
@@ -339,7 +339,7 @@ function FinalCta() {
   return (
     <section className="px-5 pb-24">
       <div className="relative mx-auto max-w-5xl overflow-hidden rounded-2xl border border-brand-400/25 bg-surface px-6 py-16 text-center sm:px-12">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgb(109_90_230/0.25),transparent_70%)]" aria-hidden />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgb(67_102_241/0.25),transparent_70%)]" aria-hidden />
         <h2 className="relative text-3xl font-semibold tracking-tight sm:text-4xl">Your next team is a few skills away.</h2>
         <p className="relative mx-auto mt-4 max-w-lg text-ink-2">Create a free account, add your skills and see which projects need you today.</p>
         <div className="relative mt-8 flex flex-wrap justify-center gap-3">

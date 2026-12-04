@@ -8,7 +8,7 @@ import { cn } from '@/components/ui/cn';
 export function LogoMark({ className, title = 'SkillBridge' }: { className?: string; title?: string }) {
   return (
     <svg viewBox="0 0 40 40" className={cn('size-8 shrink-0', className)} role="img" aria-label={title}>
-      <rect width="40" height="40" rx="10" fill="#6D5AE6" />
+      <rect width="40" height="40" rx="10" fill="#4366F1" />
       <path d="M6.5 29H33.5" stroke="#fff" strokeOpacity="0.5" strokeWidth="2.2" strokeLinecap="round" />
       <path d="M13.5 19V29M26.5 19V29M20 13V29" stroke="#fff" strokeOpacity="0.45" strokeWidth="1.6" strokeLinecap="round" />
       <path d="M7.5 29L13.5 19L20 13L26.5 19L32.5 29" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
@@ -16,7 +16,7 @@ export function LogoMark({ className, title = 'SkillBridge' }: { className?: str
       <circle cx="32.5" cy="29" r="2.5" fill="#fff" />
       <circle cx="13.5" cy="19" r="2.5" fill="#fff" />
       <circle cx="26.5" cy="19" r="2.5" fill="#fff" />
-      <circle cx="20" cy="13" r="3.4" fill="#D9D1FF" stroke="#6D5AE6" strokeWidth="1.5" />
+      <circle cx="20" cy="13" r="3.4" fill="#D6E0FF" stroke="#4366F1" strokeWidth="1.5" />
     </svg>
   );
 }
