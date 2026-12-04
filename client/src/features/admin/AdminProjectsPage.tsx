@@ -64,7 +64,7 @@ export default function AdminProjectsPage() {
           {PROJECT_STATUSES.map((s) => <option key={s} value={s}>{PROJECT_STATUS_LABEL[s]}</option>)}
         </Select>
       </div>
-      <Card className="overflow-x-auto">
+      <Card className="relative overflow-x-auto">
         {isPending ? (
           <SkeletonRows className="p-4" rows={6} />
         ) : error ? (

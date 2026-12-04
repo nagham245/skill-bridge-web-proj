@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { NavLink } from 'react-router';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { NavLink, useLocation } from 'react-router';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from './cn';
 import type { Pagination as P } from '@/lib/types';
@@ -77,25 +77,85 @@ export function ProgressBar({ value, className, tone = 'brand', label }: { value
 }
 
 export function TabNav({ tabs, className }: { tabs: { to: string; label: string; end?: boolean; count?: number }[]; className?: string }) {
+  const ref = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  const [edges, setEdges] = useState({ left: false, right: false });
+
+  // Shows a fade and an arrow on each side that has more tabs out of view (on narrow screens).
+  const measure = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const left = el.scrollLeft > 2;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+    setEdges((e) => (e.left === left && e.right === right ? e : { left, right }));
+  }, []);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+    };
+  }, [measure, tabs.length]);
+
+  // Centre the active tab so it is never hidden under a fade (does nothing when all tabs fit).
+  useEffect(() => {
+    const el = ref.current;
+    const active = el?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (el && active && el.scrollWidth > el.clientWidth) {
+      el.scrollLeft = active.offsetLeft - (el.clientWidth - active.offsetWidth) / 2;
+    }
+    measure();
+  }, [pathname, measure]);
+
+  const nudge = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * 160, behavior: 'smooth' });
+
   return (
-    <nav className={cn('-mx-1 flex gap-1 overflow-x-auto border-b border-line px-1', className)} aria-label="Sections">
-      {tabs.map((t) => (
-        <NavLink
-          key={t.to}
-          to={t.to}
-          end={t.end}
-          className={({ isActive }) =>
-            cn(
-              'relative -mb-px flex h-10 shrink-0 items-center gap-1.5 border-b-2 px-3 text-sm font-medium transition-colors',
-              isActive ? 'border-brand-400 text-ink' : 'border-transparent text-ink-3 hover:text-ink-2'
-            )
-          }
+    <div className={cn('relative', className)}>
+      <nav ref={ref} onScroll={measure} className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto border-b border-line px-1" aria-label="Sections">
+        {tabs.map((t) => (
+          <NavLink
+            key={t.to}
+            to={t.to}
+            end={t.end}
+            className={({ isActive }) =>
+              cn(
+                'relative -mb-px flex h-10 shrink-0 items-center gap-1.5 border-b-2 px-3 text-sm font-medium transition-colors',
+                isActive ? 'border-brand-400 text-ink' : 'border-transparent text-ink-3 hover:text-ink-2'
+              )
+            }
+          >
+            {t.label}
+            {t.count !== undefined && t.count > 0 && <span className="rounded bg-white/[0.07] px-1.5 text-[11px] tabular-nums">{t.count}</span>}
+          </NavLink>
+        ))}
+      </nav>
+      {edges.left && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden
+          onClick={() => nudge(-1)}
+          className="absolute inset-y-0 -left-1 flex w-10 items-center justify-start bg-linear-to-r from-canvas via-canvas/90 to-transparent pb-px text-ink-2"
         >
-          {t.label}
-          {t.count !== undefined && t.count > 0 && <span className="rounded bg-white/[0.07] px-1.5 text-[11px] tabular-nums">{t.count}</span>}
-        </NavLink>
-      ))}
-    </nav>
+          <ChevronLeft className="size-4" />
+        </button>
+      )}
+      {edges.right && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden
+          onClick={() => nudge(1)}
+          className="absolute inset-y-0 -right-1 flex w-10 items-center justify-end bg-linear-to-l from-canvas via-canvas/90 to-transparent pb-px text-ink-2"
+        >
+          <ChevronRight className="size-4" />
+        </button>
+      )}
+    </div>
   );
 }
 

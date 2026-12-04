@@ -191,7 +191,7 @@ function TaskList({ tasks, ctx, onOpen }: { tasks: Task[]; ctx: ProjectContext; 
   const status = useTaskStatus();
   if (!tasks.length) return <Card><EmptyState title="No matching tasks" description="Try different filters." /></Card>;
   return (
-    <Card className="overflow-x-auto">
+    <Card className="relative overflow-x-auto">
       <table className="w-full min-w-[720px] text-sm">
         <thead>
           <tr className="border-b border-line text-left text-xs text-ink-3">

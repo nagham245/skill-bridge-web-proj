@@ -119,7 +119,7 @@ export default function AnalyticsTab() {
       </div>
 
       {a.team.performance ? (
-        <Card className="overflow-x-auto">
+        <Card className="relative overflow-x-auto">
           <CardHeader title="Team performance" description="Tasks assigned to each member. Visible to the leader and admins." />
           <table className="w-full min-w-[640px] text-sm">
             <thead>

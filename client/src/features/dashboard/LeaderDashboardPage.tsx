@@ -60,7 +60,7 @@ export default function LeaderDashboardPage() {
               <StatusBar counts={totals} height={12} />
             </Card>
           )}
-          <Card className="mt-6 overflow-x-auto">
+          <Card className="relative mt-6 overflow-x-auto">
             <table className="w-full min-w-[820px] text-sm">
               <thead>
                 <tr className="border-b border-line text-left text-xs text-ink-3">

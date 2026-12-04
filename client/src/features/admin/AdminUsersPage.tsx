@@ -68,7 +68,7 @@ export default function AdminUsersPage() {
           {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
         </Select>
       </div>
-      <Card className="overflow-x-auto">
+      <Card className="relative overflow-x-auto">
         {isPending ? (
           <SkeletonRows className="p-4" rows={6} />
         ) : error ? (
