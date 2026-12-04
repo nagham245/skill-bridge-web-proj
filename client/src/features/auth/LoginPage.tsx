@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -20,9 +20,6 @@ type Values = z.infer<typeof schema>;
 
 export default function LoginPage() {
   const { setUser } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from;
   const [formError, setFormError] = useState<string | null>(null);
   const [show, setShow] = useState(false);
   const { register, handleSubmit, setError, formState } = useForm<Values>({ resolver: zodResolver(schema) });
@@ -30,9 +27,8 @@ export default function LoginPage() {
   const onSubmit = handleSubmit(async (values) => {
     setFormError(null);
     try {
-      const user = await authApi.login(values);
-      setUser(user);
-      navigate(from && from !== '/login' ? from : user.role === 'ADMIN' ? '/admin' : '/dashboard', { replace: true });
+      // GuestOnly redirects to the page the user came from (or their home) once the session is set.
+      setUser(await authApi.login(values));
     } catch (err) {
       setFormError(applyServerErrors(err, setError, ['email', 'password']));
     }

@@ -163,7 +163,9 @@ function SkillsManager({ user }: { user: OwnUser }) {
   const [newSkill, setNewSkill] = useState<number[]>([]);
   const [newLevel, setNewLevel] = useState<Proficiency>('BEGINNER');
   const [skills, setSkills] = useState(user.skills);
-  useEffect(() => setSkills(user.skills), [user.skills]);
+  useEffect(() => {
+    setSkills(user.skills);
+  }, [user.skills]);
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: qk.profile });

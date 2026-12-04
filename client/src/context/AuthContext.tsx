@@ -36,25 +36,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const setUser = useCallback((u: SessionUser | null) => qc.setQueryData(qk.me, u), [qc]);
+  // Sign the UI out: keep the session query (now null) so its observers update, drop all other cached data.
+  const endSession = useCallback(() => {
+    qc.setQueryData(qk.me, null);
+    qc.removeQueries({ predicate: (q) => q.queryKey[0] !== qk.me[0] });
+  }, [qc]);
 
   useEffect(() => {
     // Any 401 on an authenticated call means the cookie expired: drop cached data and show login.
     onUnauthorized(() => {
-      if (qc.getQueryData(qk.me)) {
-        qc.clear();
-        qc.setQueryData(qk.me, null);
-      }
+      if (qc.getQueryData(qk.me)) endSession();
     });
-  }, [qc]);
+  }, [qc, endSession]);
 
   const logout = useCallback(async () => {
     try {
       await authApi.logout();
     } finally {
-      qc.clear();
-      qc.setQueryData(qk.me, null);
+      endSession();
     }
-  }, [qc]);
+  }, [endSession]);
 
   const value = useMemo<AuthState>(
     () => ({

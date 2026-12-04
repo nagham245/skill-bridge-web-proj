@@ -26,7 +26,7 @@ export function AvatarStack({ users, max = 4, size = 'xs' }: { users: { id: numb
   const shown = users.slice(0, max);
   const rest = users.length - shown.length;
   return (
-    <div className="flex items-center -space-x-1.5" aria-label={users.map((u) => u.name).join(', ')}>
+    <div className="flex items-center -space-x-1" aria-label={users.map((u) => u.name).join(', ')}>
       {shown.map((u) => (
         <Avatar key={u.id} id={u.id} name={u.name} size={size} className="ring-2 ring-surface" />
       ))}

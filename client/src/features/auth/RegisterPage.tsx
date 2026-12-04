@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
+import { setPostAuthRedirect } from '@/routes/guards';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -32,7 +33,6 @@ const roles = [
 
 export default function RegisterPage() {
   const { setUser } = useAuth();
-  const navigate = useNavigate();
   const [formError, setFormError] = useState<string | null>(null);
   const { register, handleSubmit, setError, watch, setValue, formState } = useForm<Values>({
     resolver: zodResolver(schema),
@@ -44,8 +44,8 @@ export default function RegisterPage() {
     setFormError(null);
     try {
       const user = await authApi.register(values);
+      setPostAuthRedirect('/profile/edit?welcome=1');
       setUser(user);
-      navigate('/profile/edit?welcome=1', { replace: true });
     } catch (err) {
       setFormError(applyServerErrors(err, setError, ['name', 'email', 'password', 'role']));
     }

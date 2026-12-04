@@ -36,7 +36,9 @@ export default function ProjectsListPage({ mine = false }: { mine?: boolean }) {
   useEffect(() => {
     if ((params.get('search') ?? '') !== debounced) set({ search: debounced || undefined });
   }, [debounced]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => setSearch(params.get('search') ?? ''), [params.get('search')]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    setSearch(params.get('search') ?? '');
+  }, [params.get('search')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const query: ProjectsQuery = {
     page,
