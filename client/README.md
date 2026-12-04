@@ -38,7 +38,7 @@ Open http://localhost:5173 and sign in with a demo account from the seed:
 | `npm run build` | Type check and production build into `dist/` |
 | `npm run preview` | Serve the production build on port 4173 (same proxy) |
 | `npm run typecheck` | TypeScript only |
-| `npm run test:e2e` | Playwright end-to-end tests against the running backend (starts the dev server if needed) |
+| `npm run test:e2e` | Playwright end-to-end tests against the running backend (starts the dev server if needed). Afterwards it deletes the test users (`@e2e.test`), their projects and the `E2E skill …` entries it created |
 
 First time only, for the tests: `npx playwright install chromium`.
 
@@ -98,7 +98,7 @@ Validation errors from the API (`errors: [{ field, message }]`) are shown on the
 
 ## Known limitations (backend does not support these)
 
-- **No forgot or reset password:** there are no endpoints, so the login page tells users to contact an admin.
+- **No forgot or reset password:** the API has no password-reset endpoint of any kind (self-service or admin), so the login page says reset is not available. Supporting it needs backend work: either `POST /auth/forgot-password` + `POST /auth/reset-password` (single-use, expiring token sent by email, which also needs an email provider), or an admin-only `POST /admin/users/:id/reset-password` that sets a temporary password. Either one should invalidate the user's existing sessions.
 - **No "apply to join":** members join only through a leader's invitation. Project pages say so and surface a pending invitation if there is one.
 - **No change of email or password, no avatar upload, no account self-deletion:** Settings states this. Avatars are generated from initials.
 - **File uploads need Cloudinary:** without `CLOUDINARY_*` the API answers 503 and the Files tab switches to an "Uploads are unavailable" state; listing and the rest of the app keep working. Whether uploads work can only be known by trying one.

@@ -58,7 +58,7 @@ export default function SettingsPage() {
           <CardHeader title={<span className="flex items-center gap-2"><KeyRound className="size-4 text-brand-300" /> Sign-in & security</span>} />
           <div className="space-y-4 px-5 pb-5">
             <p className="text-sm text-ink-2">You are signed in with a secure, HTTP-only session cookie that lasts up to 7 days on this browser.</p>
-            <Callout tone="info">Changing your email or password is not available in SkillBridge yet. Contact a platform admin if you need help with your account.</Callout>
+            <Callout tone="info">Changing your email or password is not available in SkillBridge yet.</Callout>
             <Button
               variant="danger"
               icon={<LogOut className="size-4" />}
