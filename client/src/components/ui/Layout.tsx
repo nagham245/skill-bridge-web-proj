@@ -101,7 +101,7 @@ export function TabNav({ tabs, className }: { tabs: { to: string; label: string;
 
 export function Segmented<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg border border-line bg-surface-2 p-0.5">
+    <div role="radiogroup" aria-label={label} className="inline-flex max-w-full overflow-x-auto rounded-lg border border-line bg-surface-2 p-0.5">
       {options.map((o) => (
         <button
           key={o.value}
@@ -109,7 +109,7 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'h-7.5 rounded-md px-3 text-[13px] font-medium transition-colors',
+            'h-7.5 shrink-0 rounded-md px-3 text-[13px] font-medium transition-colors',
             value === o.value ? 'bg-brand-500/20 text-brand-100 shadow-[inset_0_0_0_1px_rgb(141_123_247/0.35)]' : 'text-ink-3 hover:text-ink-2'
           )}
         >

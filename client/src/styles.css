@@ -86,7 +86,7 @@
 
 @layer components {
   .card {
-    @apply rounded-xl border border-line bg-surface shadow-(--shadow-card);
+    @apply min-w-0 rounded-xl border border-line bg-surface shadow-(--shadow-card);
   }
   .label-eyebrow {
     @apply text-[11px] font-semibold tracking-[0.08em] text-ink-3 uppercase;
