@@ -16,14 +16,18 @@ export function Spinner({ className, label = 'Loading' }: { className?: string; 
 export function PageLoader({ label = 'Loading' }: { label?: string }) {
   return (
     <div className="flex min-h-[40vh] items-center justify-center" role="status">
-      <Loader2 className="size-6 animate-spin text-brand-300" aria-hidden />
+      {/* appears after a short delay so fast loads don't flash a spinner */}
+      <span className="relative grid size-10 animate-fade-in place-items-center [animation-delay:150ms]">
+        <span className="absolute inset-0 rounded-full border-2 border-brand-500/15" aria-hidden />
+        <Loader2 className="size-10 animate-spin text-brand-400 [stroke-width:1.5]" aria-hidden />
+      </span>
       <span className="sr-only">{label}</span>
     </div>
   );
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cn('animate-pulse rounded-md bg-white/[0.05]', className)} />;
+  return <div aria-hidden className={cn('skeleton-shimmer rounded-md', className)} />;
 }
 
 export function SkeletonRows({ rows = 4, className }: { rows?: number; className?: string }) {
@@ -38,8 +42,13 @@ export function SkeletonRows({ rows = 4, className }: { rows?: number; className
 
 export function EmptyState({ icon, title, description, action, className }: { icon?: ReactNode; title: string; description?: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <div className={cn('flex flex-col items-center justify-center px-6 py-12 text-center', className)}>
-      {icon && <div className="mb-4 grid size-12 place-items-center rounded-xl border border-line bg-surface-2 text-ink-3">{icon}</div>}
+    <div className={cn('flex animate-fade-up flex-col items-center justify-center px-6 py-12 text-center', className)}>
+      {icon && (
+        <div className="relative mb-4">
+          <div className="absolute -inset-3 rounded-full bg-brand-500/10 blur-xl" aria-hidden />
+          <div className="relative grid size-12 place-items-center rounded-xl border border-line-strong bg-gradient-to-b from-surface-3 to-surface-2 text-brand-300 shadow-(--shadow-card)">{icon}</div>
+        </div>
+      )}
       <h3 className="text-[15px] font-semibold text-ink">{title}</h3>
       {description && <p className="mt-1.5 max-w-sm text-sm text-ink-3">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
@@ -51,7 +60,7 @@ export function ErrorState({ error, onRetry, className, title }: { error: unknow
   const status = error instanceof ApiError ? error.status : undefined;
   const heading = title ?? (status === 404 ? 'Not found' : status === 403 ? 'Access denied' : 'Could not load this');
   return (
-    <div className={cn('flex flex-col items-center px-6 py-12 text-center', className)} role="alert">
+    <div className={cn('flex animate-fade-up flex-col items-center px-6 py-12 text-center', className)} role="alert">
       <div className="mb-4 grid size-12 place-items-center rounded-xl border border-danger/30 bg-danger/10 text-[#ff8f9b]">
         <AlertTriangle className="size-5" aria-hidden />
       </div>

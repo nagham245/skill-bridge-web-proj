@@ -8,6 +8,24 @@ test('landing page presents the product and links to sign-up', async ({ page }) 
   await expect(page.locator('#features')).toBeInViewport();
   await page.getByRole('link', { name: 'Get started free' }).click();
   await expect(page).toHaveURL(/\/register$/);
+  await page.goto('/');
+  await page.getByRole('main').getByRole('link', { name: 'Log in' }).first().click();
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test('landing page mobile menu opens, closes and navigates', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menu' }).click();
+  const menu = page.locator('#site-menu');
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await menu.getByRole('link', { name: 'Get started' }).click();
+  await expect(page).toHaveURL(/\/register$/);
+  await ctx.close();
 });
 
 test('protected pages redirect to login and come back after signing in', async ({ page }) => {

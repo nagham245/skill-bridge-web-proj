@@ -57,7 +57,7 @@ Deploying as a static site (Vercel, Netlify, Render static): build command `npm 
 
 ## What is included
 
-**Public site:** landing page (navbar, hero, features, how it works, platform preview with real screens, why SkillBridge, call to action, footer), login and registration (as Member or Project leader).
+**Public site:** animated landing page (navbar with scroll-spy and mobile menu, hero with a live collaboration scene, how it works, interactive feature cards, why SkillBridge with a team-forming visualisation, call to action, footer; every animation respects `prefers-reduced-motion`), login and registration (as Member or Project leader).
 
 **Everyone signed in:** dashboard with task summary and deadlines, explore projects with skill match scores and filters, project pages, my projects, my tasks across projects, people search, public profiles, my profile, edit profile and skills, invitations, notifications (live), messages (real-time project chat), settings.
 
@@ -78,7 +78,6 @@ client/
   src/
     api/                fetch client (cookies, error mapping), every endpoint, query keys
     assets/brand/       logo system: full logo on dark/light, mark, mono mark
-    assets/screens/     real app screenshots used on the landing page
     components/ui/      buttons, form fields, dialogs, badges, tabs, toasts, empty/error states
     components/charts/  status bar, progress ring, bar list (validated colours, no chart library)
     components/layout/  app shell (sidebar, top bar, mobile drawer)
