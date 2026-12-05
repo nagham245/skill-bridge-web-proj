@@ -143,7 +143,7 @@ function HeroScene() {
           <div className="absolute -inset-8 -z-10 rounded-full bg-brand-500/20 blur-3xl" />
           <div className="glass rounded-2xl p-5 text-left shadow-(--shadow-pop)">
             <div className="flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-xl bg-brand-500 text-white shadow-[0_6px_18px_-6px_rgb(67_102_241/0.9)]">
+              <span className="grid size-10 place-items-center rounded-xl bg-brand-500 text-on-brand shadow-[0_6px_18px_-6px_rgb(67_102_241/0.9)]">
                 <FolderKanban className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
@@ -159,7 +159,7 @@ function HeroScene() {
                   key={s}
                   className={cn(
                     'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11.5px]',
-                    i < 3 ? 'border-ok/25 bg-ok/[0.08] text-[#9be3c6]' : 'border-white/10 bg-white/[0.03] text-ink-3'
+                    i < 3 ? 'border-ok/25 bg-ok/[0.08] text-ok-soft' : 'border-white/10 bg-white/[0.03] text-ink-3'
                   )}
                 >
                   {i < 3 ? <CheckCircle2 className="size-3" /> : <Circle className="size-3" />}
@@ -199,7 +199,7 @@ function HeroScene() {
         <Float className="hidden md:absolute md:top-4 md:left-0 md:block lg:left-2" delay={0}>
           <div className="glass w-60 rounded-xl p-3.5 text-left shadow-(--shadow-pop)">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-[#ff9aa5]">High priority</span>
+              <span className="text-[11px] font-medium text-danger-soft">High priority</span>
               <span key={st.label} className={cn('inline-flex animate-scale-in items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium', st.cls)}>
                 <st.icon className="size-3" />
                 {st.label}

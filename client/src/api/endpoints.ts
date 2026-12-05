@@ -7,6 +7,10 @@ import type {
   Availability,
   Candidate,
   Invitation,
+  JoinRequest,
+  Recommendations,
+  SearchResults,
+  TaskComment,
   InvitationStatus,
   LedProjectsAnalytics,
   Member,
@@ -86,6 +90,7 @@ export const usersApi = {
   removeSkill: (skillId: number) => api.del(`/users/me/skills/${skillId}`),
   list: (q: PeopleQuery) => paged<'members', PublicUser>('members', api.get('/users', { ...q })),
   get: (id: number) => api.get<{ user: PublicUser }>(`/users/${id}`).then((r) => r.data.user),
+  recommendations: () => api.get<Recommendations>('/users/me/recommendations').then((r) => r.data),
 };
 
 export const skillsApi = {
@@ -144,6 +149,25 @@ export const invitationsApi = {
   reject: (id: number) => api.post<{ invitation: Invitation }>(`/invitations/${id}/reject`),
 };
 
+// ---------- join requests ----------
+export const joinRequestsApi = {
+  create: (projectId: number, message?: string) =>
+    api.post<{ request: JoinRequest }>(`/projects/${projectId}/join-requests`, message ? { message } : {}).then((r) => r.data.request),
+  forProject: (projectId: number, q: { page?: number; limit?: number; status?: InvitationStatus }) =>
+    paged<'requests', JoinRequest>('requests', api.get(`/projects/${projectId}/join-requests`, { ...q })),
+  accept: (projectId: number, requestId: number) =>
+    api.post<{ request: JoinRequest }>(`/projects/${projectId}/join-requests/${requestId}/accept`).then((r) => r.data.request),
+  reject: (projectId: number, requestId: number) =>
+    api.post<{ request: JoinRequest }>(`/projects/${projectId}/join-requests/${requestId}/reject`).then((r) => r.data.request),
+  mine: (q: { page?: number; limit?: number; status?: InvitationStatus }) => paged<'requests', JoinRequest>('requests', api.get('/join-requests', { ...q })),
+  cancel: (requestId: number) => api.del(`/join-requests/${requestId}`),
+};
+
+// ---------- search ----------
+export const searchApi = {
+  all: (q: string, signal?: AbortSignal) => api.get<SearchResults>('/search', { q }, signal).then((r) => r.data),
+};
+
 // ---------- tasks ----------
 export interface ProjectTasksQuery {
   page?: number;
@@ -171,6 +195,11 @@ export const tasksApi = {
   update: (id: number, taskId: number, body: TaskInput) =>
     api.patch<{ task: Task }>(`/projects/${id}/tasks/${taskId}`, body).then((r) => r.data.task),
   remove: (id: number, taskId: number) => api.del(`/projects/${id}/tasks/${taskId}`),
+  comments: (id: number, taskId: number) =>
+    api.get<{ comments: TaskComment[] }>(`/projects/${id}/tasks/${taskId}/comments`).then((r) => r.data.comments),
+  addComment: (id: number, taskId: number, body: { body: string; mentions: number[] }) =>
+    api.post<{ comment: TaskComment }>(`/projects/${id}/tasks/${taskId}/comments`, body).then((r) => r.data.comment),
+  removeComment: (id: number, taskId: number, commentId: number) => api.del(`/projects/${id}/tasks/${taskId}/comments/${commentId}`),
 };
 
 // ---------- chat ----------

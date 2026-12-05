@@ -18,7 +18,7 @@ function CreateArt() {
       <div className="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-white/[0.03] py-2 pr-2 pl-3">
         <Mail className="size-3.5 shrink-0 text-ink-3" />
         <span className="min-w-0 flex-1 truncate text-[12px] text-ink-2">Invite to Campus Events</span>
-        <span className="rounded-md bg-brand-500 px-2 py-0.5 text-[11px] font-medium text-white">Accept</span>
+        <span className="rounded-md bg-brand-500 px-2 py-0.5 text-[11px] font-medium text-on-brand">Accept</span>
       </div>
     </div>
   );

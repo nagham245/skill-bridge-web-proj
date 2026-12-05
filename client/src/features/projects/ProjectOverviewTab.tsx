@@ -12,6 +12,30 @@ import { formatDate } from '@/lib/format';
 import { PROFICIENCY_LABEL } from '@/lib/labels';
 import { useProject } from './ProjectLayout';
 import { MatchPill } from './ProjectCard';
+import { JoinRequestButton } from '@/features/joinRequests/JoinRequestButton';
+
+function JoinCallout() {
+  const { project } = useProject();
+  const jr = project.viewer.joinRequest;
+  if (project.status === 'COMPLETED' || project.status === 'ARCHIVED') {
+    return <Callout tone="info" title="This project is closed">It is no longer taking new members.</Callout>;
+  }
+  const text =
+    jr?.status === 'PENDING'
+      ? `${project.leader.name} will review your request.`
+      : jr?.status === 'REJECTED'
+        ? 'Your last request was declined. You can ask again.'
+        : 'Send a short request to the project leader.';
+  return (
+    <Callout
+      tone={jr?.status === 'PENDING' ? 'warn' : 'info'}
+      title={jr?.status === 'PENDING' ? 'Request sent' : 'Want to join this team?'}
+      action={<JoinRequestButton projectId={project.id} projectTitle={project.title} status={jr?.status} requestId={jr?.id} size="sm" allowWithdraw />}
+    >
+      {text}
+    </Callout>
+  );
+}
 
 export default function ProjectOverviewTab() {
   const { project, isMember, user } = useProject();
@@ -30,10 +54,7 @@ export default function ProjectOverviewTab() {
               {pendingHere.message || 'Accept the invitation to join the team.'}
             </Callout>
           ) : (
-            <Callout tone="info" title="Joining is by invitation">
-              SkillBridge teams are formed by the project leader, who invites members based on their skills. Keep your profile skills up to date so leaders can find you, or contact {project.leader.name} through{' '}
-              <Link to={`/users/${project.leader.id}`} className="underline">their profile</Link>.
-            </Callout>
+            <JoinCallout />
           )
         )}
         <Card className="p-5">

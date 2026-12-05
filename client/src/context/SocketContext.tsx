@@ -43,7 +43,15 @@ export function SocketProvider({ children }: { children: ReactNode }) {
         qc.invalidateQueries({ queryKey: qk.projects() });
       }
       if (n.type === 'TASK_ASSIGNED' || n.type === 'TASK_UPDATED' || n.type === 'TASK_DEADLINE') qc.invalidateQueries({ queryKey: qk.myTasks() });
-      if (n.type === 'MEMBER_REMOVED' || n.type === 'ROLE_CHANGED') {
+      if (n.type === 'JOIN_REQUEST') {
+        qc.invalidateQueries({ queryKey: ['project'] });
+        qc.invalidateQueries({ queryKey: qk.recommendations });
+      }
+      if (n.type === 'JOIN_REQUEST_RESPONSE') {
+        qc.invalidateQueries({ queryKey: qk.myJoinRequests });
+        qc.invalidateQueries({ queryKey: qk.recommendations });
+      }
+      if (n.type === 'MEMBER_REMOVED' || n.type === 'ROLE_CHANGED' || n.type === 'JOIN_REQUEST_RESPONSE') {
         qc.invalidateQueries({ queryKey: qk.projects() });
         qc.invalidateQueries({ queryKey: ['project'] });
         qc.invalidateQueries({ queryKey: qk.ledProjects });
@@ -116,6 +124,7 @@ export function useProjectRoom(projectId: number | undefined, enabled: boolean, 
       qc.invalidateQueries({ queryKey: qk.members(projectId) });
       if (payload?.userId && payload.userId === user?.id) qc.invalidateQueries({ queryKey: qk.projects() });
     };
+    const onComment = (c: { taskId: number }) => qc.invalidateQueries({ queryKey: qk.comments(projectId, c.taskId) });
     const onMessage = (m: Message) => {
       if (m.projectId === projectId) handlersRef.current.onMessage?.(m);
     };
@@ -125,6 +134,9 @@ export function useProjectRoom(projectId: number | undefined, enabled: boolean, 
     socket.on('task:deleted', onTaskDeleted);
     socket.on('member:removed', onTeamChange);
     socket.on('project:leader-changed', onTeamChange);
+    socket.on('member:added', onTeamChange);
+    socket.on('task:comment', onComment);
+    socket.on('task:comment-deleted', onComment);
     socket.on('message:new', onMessage);
     return () => {
       const left = (rooms.get(projectId) ?? 1) - 1;
@@ -137,6 +149,9 @@ export function useProjectRoom(projectId: number | undefined, enabled: boolean, 
       socket.off('task:deleted', onTaskDeleted);
       socket.off('member:removed', onTeamChange);
       socket.off('project:leader-changed', onTeamChange);
+      socket.off('member:added', onTeamChange);
+      socket.off('task:comment', onComment);
+      socket.off('task:comment-deleted', onComment);
       socket.off('message:new', onMessage);
       setJoined(false);
     };

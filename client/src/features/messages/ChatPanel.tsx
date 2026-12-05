@@ -157,7 +157,7 @@ export function ChatPanel({ projectId, className }: { projectId: number; classNa
                         <div
                           className={cn(
                             'rounded-2xl px-3.5 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap',
-                            mine ? 'rounded-tr-md bg-brand-500 text-white' : 'rounded-tl-md border border-line bg-surface-2 text-ink'
+                            mine ? 'rounded-tr-md bg-brand-500 text-on-brand' : 'rounded-tl-md border border-line bg-surface-2 text-ink'
                           )}
                           title={formatDate(m.createdAt, { dateStyle: 'medium', timeStyle: 'short' } as Intl.DateTimeFormatOptions)}
                         >

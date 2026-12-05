@@ -153,12 +153,12 @@ function ProjectForm({ project }: { project?: ProjectDetail }) {
                 </div>
               ))}
               {(formState.errors.skills?.message || formState.errors.skills?.root?.message) && (
-                <p className="text-xs text-[#ff8f9b]" role="alert">
+                <p className="text-xs text-danger-soft" role="alert">
                   {formState.errors.skills?.message || formState.errors.skills?.root?.message}
                 </p>
               )}
               {Array.isArray(formState.errors.skills) && formState.errors.skills.some(Boolean) && (
-                <p className="text-xs text-[#ff8f9b]" role="alert">
+                <p className="text-xs text-danger-soft" role="alert">
                   Choose a skill in every row or remove the empty ones.
                 </p>
               )}
@@ -198,7 +198,7 @@ function ProjectForm({ project }: { project?: ProjectDetail }) {
           </Card>
           {editing && (
             <Card className="border-danger/25 p-5">
-              <h2 className="text-sm font-semibold text-[#ff9aa5]">Delete project</h2>
+              <h2 className="text-sm font-semibold text-danger-soft">Delete project</h2>
               <p className="mt-1.5 text-[13px] text-ink-3">Removes its members, invitations, tasks, messages and files. This cannot be undone.</p>
               <Button variant="danger" size="sm" className="mt-4" icon={<Trash2 className="size-4" />} onClick={() => setConfirmDelete(true)}>
                 Delete project

@@ -128,7 +128,7 @@ export default function ProjectLayout() {
         loading={leave.isPending}
         danger
         title="Leave this project?"
-        description="Your tasks in this project become unassigned. You can only rejoin if the leader invites you again."
+        description="Your tasks in this project become unassigned. To come back, ask to join again or accept a new invitation."
         confirmLabel="Leave project"
       />
     </>

@@ -73,7 +73,7 @@ test('the member finds the project with a 100% match but cannot open member tabs
   const card = member.getByRole('link', { name: new RegExp(projectTitle) });
   await expect(card.getByText('100% match')).toBeVisible();
   await card.click();
-  await expect(member.getByText('Joining is by invitation')).toBeVisible();
+  await expect(member.getByText('Want to join this team?')).toBeVisible();
   await expect(member.getByRole('link', { name: 'Tasks', exact: true })).toHaveCount(0);
 });
 

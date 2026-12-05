@@ -13,7 +13,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:reset": "prisma migrate reset",
     "seed": "node prisma/seed.js",
-    "jobs:reminders": "node src/jobs/runReminders.js"
+    "jobs:reminders": "node src/jobs/runReminders.js",
+    "seed:account": "node prisma/seed-account.js"
   },
   "keywords": [],
   "author": "",

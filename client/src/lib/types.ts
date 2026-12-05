@@ -17,7 +17,11 @@ export type NotificationType =
   | 'MESSAGE'
   | 'MEMBER_REMOVED'
   | 'ROLE_CHANGED'
-  | 'TASK_DEADLINE';
+  | 'TASK_DEADLINE'
+  | 'JOIN_REQUEST'
+  | 'JOIN_REQUEST_RESPONSE'
+  | 'MENTION'
+  | 'TASK_COMMENT';
 
 export interface Pagination {
   page: number;
@@ -112,7 +116,11 @@ export interface MemberBasic {
 
 export interface ProjectDetail extends Project {
   members: MemberBasic[];
-  viewer: { projectRole: ProjectRole | null; canManage: boolean };
+  viewer: {
+    projectRole: ProjectRole | null;
+    canManage: boolean;
+    joinRequest: { id: number; status: InvitationStatus; createdAt: string } | null;
+  };
 }
 
 export interface Member {
@@ -282,4 +290,57 @@ export interface PlatformStats {
     mostRequiredByProjects: { skillId: number; name: string; count: number }[];
   };
   generatedAt: string;
+}
+
+export interface JoinRequest {
+  id: number;
+  status: InvitationStatus;
+  message: string | null;
+  createdAt: string;
+  respondedAt: string | null;
+  project: { id: number; title: string; category: string | null; status: ProjectStatus };
+  user: { id: number; name: string; availability: Availability | null; skills: UserSkill[] };
+  match?: Match;
+}
+
+export interface TaskComment {
+  id: number;
+  taskId: number;
+  body: string;
+  mentions: number[];
+  createdAt: string;
+  author: UserBasic | null;
+}
+
+export interface RecommendedProject {
+  id: number;
+  title: string;
+  description: string;
+  category: string | null;
+  status: ProjectStatus;
+  leader: UserBasic;
+  skills: RequiredSkill[];
+  memberCount: number;
+  joinRequestStatus: InvitationStatus | null;
+  match: Match;
+}
+
+export interface LeaderRecommendation {
+  project: { id: number; title: string; status: ProjectStatus };
+  requiredCount: number;
+  missingSkills: { id: number; name: string; requiredLevel: Proficiency }[];
+  pendingJoinRequests: number;
+  people: { id: number; name: string; availability: Availability | null; covers: string[]; match: Match }[];
+}
+
+export interface Recommendations {
+  needsSkills: boolean;
+  projects: RecommendedProject[];
+  leader: LeaderRecommendation[];
+}
+
+export interface SearchResults {
+  projects: { id: number; title: string; category: string | null; status: ProjectStatus; memberCount: number }[];
+  users: { id: number; name: string; role: Role; skills: string[] }[];
+  tasks: { id: number; title: string; status: TaskStatus; priority: TaskPriority; project: { id: number; title: string } }[];
 }

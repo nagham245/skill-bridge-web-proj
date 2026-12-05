@@ -23,7 +23,7 @@ export function NotificationBell() {
         <IconButton label={unread ? `Notifications, ${unread} unread` : 'Notifications'} onClick={toggle} aria-expanded={open} className="relative">
           <Bell className="size-[18px]" />
           {unread > 0 && (
-            <span className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-brand-500 px-1 text-[10px] leading-4 font-semibold text-white ring-2 ring-canvas">
+            <span className="absolute top-1 right-1 grid min-w-4 place-items-center rounded-full bg-brand-500 px-1 text-[10px] leading-4 font-semibold text-on-brand ring-2 ring-canvas">
               {unread > 9 ? '9+' : unread}
             </span>
           )}

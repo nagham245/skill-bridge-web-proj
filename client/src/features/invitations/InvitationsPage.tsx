@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Mail, X } from 'lucide-react';
-import { invitationsApi } from '@/api/endpoints';
+import { Check, Mail, UserPlus, X } from 'lucide-react';
+import { invitationsApi, joinRequestsApi } from '@/api/endpoints';
 import { qk } from '@/api/keys';
 import { errorMessage } from '@/api/client';
-import { Card, PageHeader, Pagination, Segmented } from '@/components/ui/Layout';
+import { Card, CardHeader, PageHeader, Pagination, Segmented } from '@/components/ui/Layout';
 import { Button } from '@/components/ui/Button';
 import { EmptyState, ErrorState, SkeletonRows } from '@/components/ui/Feedback';
 import { Badge, InvitationStatusBadge } from '@/components/ui/Badge';
@@ -110,6 +110,66 @@ export default function InvitationsPage() {
         )}
       </Card>
       <Pagination pagination={data?.pagination} onPage={setPage} />
+      <MyJoinRequests />
     </>
+  );
+}
+
+/** Requests the user sent to join public projects, with their status. */
+function MyJoinRequests() {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [page, setPage] = useState(1);
+  const { data, isPending, error, refetch } = useQuery({
+    queryKey: [...qk.myJoinRequests, page],
+    queryFn: () => joinRequestsApi.mine({ page, limit: 10 }),
+    placeholderData: keepPreviousData,
+  });
+  const withdraw = useMutation({
+    mutationFn: (id: number) => joinRequestsApi.cancel(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.myJoinRequests });
+      qc.invalidateQueries({ queryKey: qk.recommendations });
+      toast.info('Request withdrawn');
+    },
+    onError: (err) => toast.error('Could not withdraw the request', errorMessage(err)),
+  });
+
+  return (
+    <Card className="mt-8">
+      <CardHeader title="My join requests" description="Projects you asked to join." />
+      {isPending ? (
+        <SkeletonRows className="p-4" rows={2} />
+      ) : error ? (
+        <ErrorState error={error} onRetry={refetch} />
+      ) : data.requests.length === 0 ? (
+        <EmptyState icon={<UserPlus className="size-5" />} title="No requests yet" description="Find a project you like and ask to join." action={<Link to="/projects" className="text-sm font-medium text-brand-300">Explore projects</Link>} />
+      ) : (
+        <ul className="divide-y divide-line border-t border-line">
+          {data.requests.map((r) => (
+            <li key={r.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
+              <div className="min-w-0 flex-1">
+                <Link to={`/projects/${r.project.id}`} className="text-sm font-medium hover:text-brand-200">
+                  {r.project.title}
+                </Link>
+                <p className="text-xs text-ink-3">
+                  Sent {timeAgo(r.createdAt)}
+                  {r.respondedAt && ` · answered ${timeAgo(r.respondedAt)}`}
+                </p>
+              </div>
+              <InvitationStatusBadge status={r.status} />
+              {r.status === 'PENDING' && (
+                <Button size="sm" variant="ghost" icon={<X className="size-3.5" />} loading={withdraw.isPending && withdraw.variables === r.id} onClick={() => withdraw.mutate(r.id)}>
+                  Withdraw
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="px-5 pb-4">
+        <Pagination pagination={data?.pagination} onPage={setPage} />
+      </div>
+    </Card>
   );
 }

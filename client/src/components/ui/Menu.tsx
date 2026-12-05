@@ -42,7 +42,7 @@ export function MenuItem({ children, onClick, icon, danger }: { children: ReactN
       onClick={onClick}
       className={cn(
         'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors',
-        danger ? 'text-[#ff9aa5] hover:bg-danger/10' : 'text-ink-2 hover:bg-white/[0.05] hover:text-ink'
+        danger ? 'text-danger-soft hover:bg-danger/10' : 'text-ink-2 hover:bg-white/[0.05] hover:text-ink'
       )}
     >
       {icon && <span className="text-ink-3">{icon}</span>}

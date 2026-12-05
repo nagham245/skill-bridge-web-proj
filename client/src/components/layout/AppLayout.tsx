@@ -34,6 +34,8 @@ import { qk } from '@/api/keys';
 import { ROLE_LABEL } from '@/lib/labels';
 import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { usePresence } from '@/lib/motion';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { CommandPalette, isMac, useCommandPalette } from '@/components/CommandPalette';
 
 interface NavItem {
   to: string;
@@ -94,7 +96,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <Link
             to="/projects/new"
             onClick={onNavigate}
-            className="flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-500 text-sm font-medium text-white shadow-[0_8px_24px_-10px_rgb(67_102_241/0.8)] transition-[background-color,transform] hover:bg-brand-600 active:scale-[0.98]"
+            className="flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-500 text-sm font-medium text-on-brand shadow-[0_8px_24px_-10px_rgb(67_102_241/0.8)] transition-[background-color,transform] hover:bg-brand-600 active:scale-[0.98]"
           >
             <Plus className="size-4" aria-hidden />
             New project
@@ -124,7 +126,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                         <item.icon className={cn('size-[18px] transition-colors', isActive ? 'text-brand-300' : 'text-ink-3 group-hover:text-ink-2')} />
                         <span className="flex-1 truncate">{item.label}</span>
                         {!!item.badge && (
-                          <span className="min-w-5 rounded-full bg-brand-500 px-1.5 text-center text-[11px] leading-5 font-semibold text-white tabular-nums">
+                          <span className="min-w-5 rounded-full bg-brand-500 px-1.5 text-center text-[11px] leading-5 font-semibold text-on-brand tabular-nums">
                             {item.badge > 99 ? '99+' : item.badge}
                           </span>
                         )}
@@ -154,12 +156,11 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function Topbar({ onMenu }: { onMenu: () => void }) {
+function Topbar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void }) {
   const user = useUser();
   const { logout } = useAuth();
   const { status } = useSocket();
   const navigate = useNavigate();
-  const [q, setQ] = useState('');
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-3 bg-canvas/80 px-4 backdrop-blur-md sm:px-6">
@@ -169,25 +170,21 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
       <Link to="/dashboard" className="lg:hidden" aria-label="SkillBridge dashboard">
         <LogoMark className="size-7" />
       </Link>
-      <form
-        role="search"
-        className="relative hidden max-w-md flex-1 sm:block"
-        onSubmit={(e) => {
-          e.preventDefault();
-          navigate(`/projects?search=${encodeURIComponent(q.trim())}`);
-        }}
+      <button
+        type="button"
+        onClick={onSearch}
+        aria-label="Open search"
+        aria-keyshortcuts="Control+K Meta+K"
+        className="group relative hidden h-10 max-w-md flex-1 items-center gap-2.5 rounded-xl border border-transparent bg-surface px-3 text-left text-sm text-ink-3 transition-colors hover:border-line-strong sm:flex"
       >
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          type="search"
-          placeholder="Search projects…"
-          aria-label="Search projects"
-          className="field h-10 rounded-xl border-transparent bg-surface pl-9"
-        />
-      </form>
+        <Search className="size-4" aria-hidden />
+        <span className="flex-1 truncate">Search projects, people, tasks…</span>
+        <kbd className="rounded-md border border-line px-1.5 py-0.5 text-[11px] font-medium text-ink-3 transition-colors group-hover:text-ink-2">{isMac ? '⌘' : 'Ctrl'} K</kbd>
+      </button>
       <div className="ml-auto flex items-center gap-1.5">
+        <IconButton label="Search" className="sm:hidden" onClick={onSearch}>
+          <Search className="size-5" />
+        </IconButton>
         <span
           className={cn('mr-2 hidden items-center gap-1.5 text-xs text-ink-3 md:flex')}
           title={status === 'connected' ? 'Live updates are on' : 'Live updates are reconnecting'}
@@ -195,6 +192,7 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
           <span className={cn('size-1.5 rounded-full', status === 'connected' ? 'bg-ok' : 'bg-warn')} aria-hidden />
           {status === 'connected' ? 'Live' : 'Reconnecting'}
         </span>
+        <ThemeToggle />
         <NotificationBell />
         <Menu
           trigger={({ toggle, open }) => (
@@ -248,6 +246,7 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
 export function AppLayout() {
   const [open, setOpen] = useState(false);
   const drawer = usePresence(open, 200);
+  const palette = useCommandPalette();
   const location = useLocation();
   const mainRef = useRef<HTMLElement>(null);
   const section = location.pathname.split('/')[1];
@@ -278,7 +277,7 @@ export function AppLayout() {
       </aside>
       {drawer.mounted && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className={cn('absolute inset-0 bg-black/60 backdrop-blur-[2px]', drawer.closing ? 'animate-fade-out' : 'animate-fade-in')} onClick={() => setOpen(false)} aria-hidden />
+          <div className={cn('absolute inset-0 bg-scrim backdrop-blur-[2px]', drawer.closing ? 'animate-fade-out' : 'animate-fade-in')} onClick={() => setOpen(false)} aria-hidden />
           <aside
             className={cn('relative h-full w-72 max-w-[85vw] border-r border-line bg-surface shadow-(--shadow-pop)', drawer.closing ? 'animate-slide-out-left' : 'animate-slide-in-left')}
             aria-label="Navigation"
@@ -290,7 +289,8 @@ export function AppLayout() {
           </aside>
         </div>
       )}
-      <Topbar onMenu={() => setOpen(true)} />
+      <Topbar onMenu={() => setOpen(true)} onSearch={() => palette.setOpen(true)} />
+      <CommandPalette open={palette.open} onClose={() => palette.setOpen(false)} />
       <main ref={mainRef} id="main" className="mx-auto w-full max-w-[1320px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <Outlet />
       </main>

@@ -11,6 +11,7 @@ import { ProjectStatusBadge } from '@/components/ui/Badge';
 import { StatusBar, StatusLegend } from '@/components/charts/Charts';
 import { cn } from '@/components/ui/cn';
 import { pct } from '@/lib/format';
+import { TeamGaps } from './Recommendations';
 
 export default function LeaderDashboardPage() {
   const user = useUser();
@@ -95,6 +96,7 @@ export default function LeaderDashboardPage() {
             </table>
             {totals && <div className="border-t border-line px-5 py-3"><StatusLegend counts={totals} /></div>}
           </Card>
+          <TeamGaps className="mt-6" />
         </>
       )}
     </>

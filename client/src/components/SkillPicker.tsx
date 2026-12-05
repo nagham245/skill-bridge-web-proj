@@ -97,7 +97,7 @@ export function SkillPicker({
                         toggle(s.id);
                       }
                     }}
-                    className="rounded hover:text-white"
+                    className="rounded hover:text-ink"
                   >
                     <X className="size-3" />
                   </span>

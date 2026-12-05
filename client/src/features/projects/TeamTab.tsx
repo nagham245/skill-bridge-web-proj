@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Crown, MailPlus, Search, Sparkles, UserMinus, Users, X } from 'lucide-react';
-import { projectsApi, teamApi, usersApi } from '@/api/endpoints';
+import { Check, Crown, MailPlus, Search, Sparkles, UserMinus, UserPlus, Users, X } from 'lucide-react';
+import { joinRequestsApi, projectsApi, teamApi, usersApi } from '@/api/endpoints';
 import { qk } from '@/api/keys';
 import { errorMessage } from '@/api/client';
 import { Card, CardHeader, Pagination, Segmented } from '@/components/ui/Layout';
@@ -24,6 +24,7 @@ export default function TeamTab() {
   const { project, canManage } = useProject();
   return (
     <div className="space-y-6">
+      {canManage && <JoinRequestsCard />}
       <MembersCard />
       {canManage && <InvitationsCard projectId={project.id} closed={project.status === 'COMPLETED' || project.status === 'ARCHIVED'} />}
     </div>
@@ -170,7 +171,13 @@ function InvitationsCard({ projectId, closed }: { projectId: number; closed: boo
   const qc = useQueryClient();
   const [status, setStatus] = useState<InvitationStatus | ''>('PENDING');
   const [page, setPage] = useState(1);
-  const [inviting, setInviting] = useState(false);
+  const [params, setParams] = useSearchParams();
+  // the dashboard's "Find people" link opens the invite dialog directly
+  const [inviting, setInvitingState] = useState(() => params.get('invite') === '1');
+  const setInviting = (v: boolean) => {
+    setInvitingState(v);
+    if (!v && params.has('invite')) setParams((p) => (p.delete('invite'), p), { replace: true });
+  };
   const query = { page, limit: 10, status: status || undefined };
   const { data, isPending, error, refetch } = useQuery({ queryKey: qk.projectInvitations(projectId, query), queryFn: () => teamApi.projectInvitations(projectId, query), placeholderData: keepPreviousData });
 
@@ -327,5 +334,109 @@ function InviteDialog({ open, onClose, projectId }: { open: boolean; onClose: ()
         </div>
       </div>
     </Dialog>
+  );
+}
+
+function JoinRequestsCard() {
+  const { project } = useProject();
+  const toast = useToast();
+  const qc = useQueryClient();
+  const refresh = useTeamRefresh(project.id);
+  const [status, setStatus] = useState<InvitationStatus | ''>('PENDING');
+  const [page, setPage] = useState(1);
+  const query = { status: status || undefined, page, limit: 10 };
+  const { data, isPending, error, refetch } = useQuery({
+    queryKey: qk.joinRequests(project.id, query),
+    queryFn: () => joinRequestsApi.forProject(project.id, query),
+    placeholderData: keepPreviousData,
+  });
+
+  const answer = useMutation({
+    mutationFn: ({ id, accept }: { id: number; accept: boolean }) => (accept ? joinRequestsApi.accept(project.id, id) : joinRequestsApi.reject(project.id, id)),
+    onSuccess: (r, { accept }) => {
+      toast.success(accept ? `${r.user.name} joined the team` : 'Request declined');
+      qc.invalidateQueries({ queryKey: qk.joinRequests(project.id) });
+      qc.invalidateQueries({ queryKey: qk.recommendations });
+      refresh();
+    },
+    onError: (err) => toast.error('Could not answer the request', errorMessage(err)),
+  });
+
+  const pendingCount = status === 'PENDING' ? data?.pagination.total : undefined;
+
+  return (
+    <Card>
+      <CardHeader
+        title={
+          <span className="flex items-center gap-2">
+            <UserPlus className="size-4 text-violet-400" /> Join requests
+            {!!pendingCount && <span className="rounded-full bg-violet-500/15 px-2 text-xs leading-5 font-semibold text-violet-300 tabular-nums">{pendingCount}</span>}
+          </span>
+        }
+        description="People who asked to join, with their skill match."
+      />
+      <div className="px-5 pb-3">
+        <Segmented
+          label="Request status"
+          value={status || 'ALL'}
+          onChange={(v) => {
+            setStatus(v === 'ALL' ? '' : (v as InvitationStatus));
+            setPage(1);
+          }}
+          options={[{ value: 'PENDING', label: 'Pending' }, { value: 'ACCEPTED', label: 'Accepted' }, { value: 'REJECTED', label: 'Declined' }, { value: 'ALL', label: 'All' }]}
+        />
+      </div>
+      {isPending ? (
+        <SkeletonRows className="px-5 pb-5" rows={2} />
+      ) : error ? (
+        <ErrorState error={error} onRetry={refetch} />
+      ) : data.requests.length === 0 ? (
+        <EmptyState icon={<UserPlus className="size-5" />} title={status === 'PENDING' ? 'No requests waiting' : 'No requests here'} description="Requests from members appear here." />
+      ) : (
+        <ul className="divide-y divide-line border-t border-line">
+          {data.requests.map((r) => {
+            const matched = new Set(r.match?.matched ?? []);
+            const busy = answer.isPending && answer.variables?.id === r.id;
+            return (
+              <li key={r.id} className="flex animate-fade-in flex-wrap items-start gap-3 px-5 py-3.5">
+                <Avatar id={r.user.id} name={r.user.name} size="sm" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link to={`/users/${r.user.id}`} className="text-sm font-medium hover:text-brand-200">
+                      {r.user.name}
+                    </Link>
+                    {r.match && r.match.totalRequired > 0 && <MatchPill score={r.match.score} explanation={r.match.explanation} />}
+                    <span className="text-xs text-ink-3">{timeAgo(r.createdAt)}</span>
+                  </div>
+                  {r.message && <p className="mt-1 text-[13px] text-ink-2">“{r.message}”</p>}
+                  {r.user.skills.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {r.user.skills.slice(0, 6).map((s) => (
+                        <SkillChip key={s.skill.id} name={s.skill.name} level={s.proficiency} highlight={matched.has(s.skill.name) ? 'matched' : undefined} />
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {r.status === 'PENDING' ? (
+                  <div className="flex gap-2">
+                    <Button size="sm" variant="ghost" icon={<X className="size-3.5" />} disabled={busy} onClick={() => answer.mutate({ id: r.id, accept: false })}>
+                      Decline
+                    </Button>
+                    <Button size="sm" icon={<Check className="size-3.5" />} loading={busy && answer.variables?.accept} disabled={busy} onClick={() => answer.mutate({ id: r.id, accept: true })}>
+                      Accept
+                    </Button>
+                  </div>
+                ) : (
+                  <InvitationStatusBadge status={r.status} />
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <div className="px-5 pb-4">
+        <Pagination pagination={data?.pagination} onPage={setPage} />
+      </div>
+    </Card>
   );
 }

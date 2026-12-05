@@ -31,6 +31,10 @@ const NOTIFICATION_TYPE = [
   'MEMBER_REMOVED',
   'ROLE_CHANGED',
   'TASK_DEADLINE',
+  'JOIN_REQUEST',
+  'JOIN_REQUEST_RESPONSE',
+  'MENTION',
+  'TASK_COMMENT',
 ];
 
 // ---------- reusable parameters ----------
@@ -49,6 +53,8 @@ const P = {
   skillId: path('skillId', 'Skill id'),
   notificationId: path('id', 'Notification id'),
   invitationIdParam: path('id', 'Invitation id'),
+  requestId: path('requestId', 'Join request id'),
+  commentId: path('commentId', 'Comment id'),
 };
 
 // ---------- responses ----------
@@ -397,6 +403,17 @@ const ACCESS = {
 };
 
 // ---------- paths ----------
+
+const JOIN_REQUEST = obj({
+  id: int(),
+  status: enumOf(INVITATION_STATUS),
+  message: nullable(str()),
+  createdAt: date,
+  respondedAt: nullable(date),
+  project: obj({ id: int(), title: str(), category: nullable(str()), status: enumOf(PROJECT_STATUS) }),
+  user: obj({ id: int(), name: str(), availability: nullable(enumOf(AVAILABILITY)), skills: arr(obj({ proficiency: enumOf(PROFICIENCY), skill: obj({ id: int(), name: str(), category: nullable(str()) }) })) }),
+});
+const COMMENT = obj({ id: int(), taskId: int(), body: str(), mentions: arr(int()), createdAt: date, author: nullable(obj({ id: int(), name: str() })) });
 
 const paths = {
   '/api/health': {
@@ -780,6 +797,95 @@ const paths = {
     get: op({ tag: 'Analytics', summary: 'Progress of every project I lead', access: `${ACCESS.user} (returns only projects where they are the leader)`, responses: { 200: ok(ref('LedProjectsAnalytics')) } }),
   },
 
+  // ----- join requests -----
+  '/api/v1/projects/{id}/join-requests': {
+    post: op({
+      tag: 'Join requests',
+      summary: 'Ask to join a public project',
+      access: `${ACCESS.user} (not admins, not existing members). Private projects return 404.`,
+      description: 'One request per user and project. Asking again after a rejection or withdrawal resets the request to PENDING. Refused with 409 while a request or an invitation is pending. The leader is notified (JOIN_REQUEST).',
+      params: [P.id],
+      body: obj({ message: str({ maxLength: 300 }) }),
+      responses: { 201: ok(obj({ request: JOIN_REQUEST })) },
+      errors: [400, 404, 409],
+    }),
+    get: op({
+      tag: 'Join requests',
+      summary: 'Join requests for a project, with each applicant\'s skill match',
+      access: ACCESS.leader,
+      params: [P.id, page, limit(50, 20), query('status', enumOf(INVITATION_STATUS))],
+      responses: { 200: okPaged(obj({ requests: arr({ ...JOIN_REQUEST, properties: { ...JOIN_REQUEST.properties, match: ref('Match') } }) })) },
+      errors: [400, 403, 404],
+    }),
+  },
+  '/api/v1/projects/{id}/join-requests/{requestId}/accept': {
+    post: op({ tag: 'Join requests', summary: 'Accept a request (adds the user as MEMBER)', access: ACCESS.leader, params: [P.id, P.requestId], responses: { 200: ok(obj({ request: JOIN_REQUEST })) }, errors: [400, 403, 404, 409] }),
+  },
+  '/api/v1/projects/{id}/join-requests/{requestId}/reject': {
+    post: op({ tag: 'Join requests', summary: 'Decline a request', access: ACCESS.leader, params: [P.id, P.requestId], responses: { 200: ok(obj({ request: JOIN_REQUEST })) }, errors: [400, 403, 404, 409] }),
+  },
+  '/api/v1/join-requests': {
+    get: op({ tag: 'Join requests', summary: 'My join requests', access: ACCESS.user, params: [page, limit(50, 20), query('status', enumOf(INVITATION_STATUS))], responses: { 200: okPaged(obj({ requests: arr(JOIN_REQUEST) })) }, errors: [400] }),
+  },
+  '/api/v1/join-requests/{requestId}': {
+    delete: op({ tag: 'Join requests', summary: 'Withdraw my pending request', access: 'The user who sent the request', params: [P.requestId], responses: { 200: ok(obj({ request: JOIN_REQUEST })) }, errors: [400, 404, 409] }),
+  },
+
+  // ----- task comments -----
+  '/api/v1/projects/{id}/tasks/{taskId}/comments': {
+    get: op({ tag: 'Tasks', summary: 'Discussion on a task (oldest first)', access: ACCESS.member, params: [P.id, P.taskId, limit(100, 100)], responses: { 200: ok(obj({ comments: arr(COMMENT) })) }, errors: [400, 403, 404] }),
+    post: op({
+      tag: 'Tasks',
+      summary: 'Comment on a task, with optional @mentions',
+      access: ACCESS.member,
+      description: '`mentions` lists user ids; only current project members are kept. Mentioned users get a MENTION notification; the assignee gets TASK_COMMENT unless they wrote or were mentioned.',
+      params: [P.id, P.taskId],
+      body: obj({ body: str({ minLength: 1, maxLength: 1000 }), mentions: { ...arr(int()), maxItems: 20 } }, ['body']),
+      responses: { 201: ok(obj({ comment: COMMENT })) },
+      errors: [400, 403, 404],
+    }),
+  },
+  '/api/v1/projects/{id}/tasks/{taskId}/comments/{commentId}': {
+    delete: op({ tag: 'Tasks', summary: 'Delete a comment', access: 'The comment author, the project leader or an admin', params: [P.id, P.taskId, P.commentId], responses: { 200: okMessage('Comment deleted') }, errors: [400, 403, 404] }),
+  },
+
+  // ----- recommendations and search -----
+  '/api/v1/users/me/recommendations': {
+    get: op({
+      tag: 'Users',
+      summary: 'Recommended projects, and team gaps for projects I lead',
+      access: ACCESS.user,
+      description: '`projects`: public OPEN/IN_PROGRESS projects I am not in that need at least one of my skills, best match first (max 6). `leader`: for each active project I lead, required skills no member covers at the required level and up to 4 people outside the team who have them.',
+      responses: {
+        200: ok(
+          obj({
+            needsSkills: bool,
+            projects: arr(obj({ id: int(), title: str(), description: str(), category: nullable(str()), status: enumOf(PROJECT_STATUS), memberCount: int(), joinRequestStatus: nullable(enumOf(INVITATION_STATUS)), match: ref('Match') })),
+            leader: arr(obj({ project: obj({ id: int(), title: str(), status: enumOf(PROJECT_STATUS) }), requiredCount: int(), missingSkills: arr(obj({ id: int(), name: str(), requiredLevel: enumOf(PROFICIENCY) })), pendingJoinRequests: int(), people: arr(obj({ id: int(), name: str(), covers: arr(str()), match: ref('Match') })) })),
+          })
+        ),
+      },
+    }),
+  },
+  '/api/v1/search': {
+    get: op({
+      tag: 'Search',
+      summary: 'Global search across projects, people and tasks',
+      access: `${ACCESS.user}. Only returns projects and tasks the user may see; never admins or emails.`,
+      params: [{ ...query('q', str({ minLength: 1, maxLength: 100 }), 'Search text'), required: true }, query('limit', int({ minimum: 1, maximum: 10, default: 5 }), 'Results per group')],
+      responses: {
+        200: ok(
+          obj({
+            projects: arr(obj({ id: int(), title: str(), category: nullable(str()), status: enumOf(PROJECT_STATUS), memberCount: int() })),
+            users: arr(obj({ id: int(), name: str(), role: enumOf(ROLE), skills: arr(str()) })),
+            tasks: arr(obj({ id: int(), title: str(), status: enumOf(TASK_STATUS), priority: enumOf(TASK_PRIORITY), project: obj({ id: int(), title: str() }) })),
+          })
+        ),
+      },
+      errors: [400],
+    }),
+  },
+
   // ----- admin -----
   '/api/v1/admin/stats': {
     get: op({ tag: 'Admin', summary: 'Platform-wide statistics', access: ACCESS.admin, responses: { 200: ok(ref('PlatformStats')) }, errors: [403] }),
@@ -830,6 +936,8 @@ module.exports = {
     { name: 'Projects' },
     { name: 'Team' },
     { name: 'Invitations' },
+    { name: 'Join requests' },
+    { name: 'Search' },
     { name: 'Tasks' },
     { name: 'Messages' },
     { name: 'Attachments' },

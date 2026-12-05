@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AlarmClock, CheckSquare, Mail, MailCheck, MessageSquare, RefreshCw, UserMinus, Crown } from 'lucide-react';
+import { AlarmClock, AtSign, CheckSquare, Mail, MailCheck, MessageCircle, MessageSquare, RefreshCw, UserCheck, UserMinus, UserPlus, Crown } from 'lucide-react';
 import { notificationsApi } from '@/api/endpoints';
 import { qk } from '@/api/keys';
 import type { NotificationType } from '@/lib/types';
@@ -13,6 +13,10 @@ export const NOTIFICATION_ICON: Record<NotificationType, typeof Mail> = {
   MEMBER_REMOVED: UserMinus,
   ROLE_CHANGED: Crown,
   TASK_DEADLINE: AlarmClock,
+  JOIN_REQUEST: UserPlus,
+  JOIN_REQUEST_RESPONSE: UserCheck,
+  MENTION: AtSign,
+  TASK_COMMENT: MessageCircle,
 };
 
 export const NOTIFICATION_TONE: Record<NotificationType, string> = {
@@ -24,6 +28,10 @@ export const NOTIFICATION_TONE: Record<NotificationType, string> = {
   MEMBER_REMOVED: 'bg-danger/12 text-danger',
   ROLE_CHANGED: 'bg-warn/12 text-warn',
   TASK_DEADLINE: 'bg-warn/12 text-warn',
+  JOIN_REQUEST: 'bg-violet-500/15 text-violet-300',
+  JOIN_REQUEST_RESPONSE: 'bg-ok/12 text-ok',
+  MENTION: 'bg-violet-500/15 text-violet-300',
+  TASK_COMMENT: 'bg-info/12 text-info',
 };
 
 export function useNotificationActions() {

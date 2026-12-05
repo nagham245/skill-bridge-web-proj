@@ -96,7 +96,7 @@ describe('listing, visibility and matching', () => {
 
     const asMember = await member.get(`/api/v1/projects/${project.id}`);
     expect(asMember.status).toBe(200);
-    expect(asMember.body.data.project.viewer).toEqual({ projectRole: 'MEMBER', canManage: false });
+    expect(asMember.body.data.project.viewer).toEqual({ projectRole: 'MEMBER', canManage: false, joinRequest: null });
 
     expect((await admin.get(`/api/v1/projects/${project.id}`)).body.data.project.viewer.canManage).toBe(true);
     expect((await member.get('/api/v1/projects?mine=true')).body.data.projects).toHaveLength(1);

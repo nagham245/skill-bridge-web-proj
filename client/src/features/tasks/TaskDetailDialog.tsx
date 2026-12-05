@@ -18,6 +18,7 @@ import type { ProjectContext } from '@/features/projects/ProjectLayout';
 import { STATUS_COLOR } from '@/components/charts/Charts';
 import { TaskFormDialog } from './TaskFormDialog';
 import { canChangeStatus, useTaskStatus } from './useTaskStatus';
+import { TaskComments } from './TaskComments';
 
 export default function TaskDetailDialog() {
   const { project, canManage, user } = useOutletContext<ProjectContext>();
@@ -153,6 +154,9 @@ export default function TaskDetailDialog() {
             <div>
               <p className="label-eyebrow mb-2">Description</p>
               {task.description ? <p className="text-sm leading-relaxed whitespace-pre-line text-ink-2">{task.description}</p> : <p className="text-sm text-ink-3">No description.</p>}
+            </div>
+            <div className="border-t border-line pt-5">
+              <TaskComments projectId={project.id} taskId={task.id} members={project.members} me={{ id: user.id, name: user.name }} canModerate={canManage} />
             </div>
           </div>
         )}

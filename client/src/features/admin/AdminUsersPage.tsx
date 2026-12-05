@@ -130,7 +130,7 @@ export default function AdminUsersPage() {
         onConfirm={() => roleChange && setUserRole.mutate(roleChange)}
         loading={setUserRole.isPending}
         title={`Change ${roleChange?.user.name}'s role to ${roleChange ? ROLE_LABEL[roleChange.role] : ''}?`}
-        description={roleChange?.role === 'ADMIN' ? 'Admins can manage every user, project and the skill catalogue.' : roleChange?.role === 'LEADER' ? 'Leaders can create projects.' : 'Members join projects through invitations and cannot create projects.'}
+        description={roleChange?.role === 'ADMIN' ? 'Admins can manage every user, project and the skill catalogue.' : roleChange?.role === 'LEADER' ? 'Leaders can create projects.' : 'Members join projects by invitation or by asking to join, and cannot create projects.'}
         confirmLabel="Change role"
       />
       <ConfirmDialog

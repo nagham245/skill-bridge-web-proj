@@ -20,6 +20,11 @@ export const qk = {
   notifications: (q?: unknown) => (q === undefined ? (['notifications'] as const) : (['notifications', q] as const)),
   people: (q?: unknown) => ['people', q] as const,
   user: (id: number) => ['user', id] as const,
+  recommendations: ['recommendations'] as const,
+  joinRequests: (id: number, q?: unknown) => (q === undefined ? (['project', id, 'join-requests'] as const) : (['project', id, 'join-requests', q] as const)),
+  myJoinRequests: ['my-join-requests'] as const,
+  comments: (id: number, taskId: number) => ['project', id, 'task', taskId, 'comments'] as const,
+  search: (q: string) => ['search', q] as const,
   adminStats: ['admin', 'stats'] as const,
   adminUsers: (q?: unknown) => ['admin', 'users', q] as const,
 };

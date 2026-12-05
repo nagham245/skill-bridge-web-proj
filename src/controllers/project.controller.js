@@ -220,7 +220,15 @@ const getProject = asyncHandler(async (req, res) => {
   // private projects look like they don't exist to outsiders
   if (!visible) throw new ApiError(404, 'Project not found');
 
-  const userSkillIds = await getUserSkillIds(req.user.id);
+  const [userSkillIds, joinRequest] = await Promise.all([
+    getUserSkillIds(req.user.id),
+    membership
+      ? null
+      : prisma.joinRequest.findUnique({
+          where: { projectId_userId: { projectId: id, userId: req.user.id } },
+          select: { id: true, status: true, createdAt: true },
+        }),
+  ]);
   const { leaderId, ...rest } = project;
 
   res.json({
@@ -231,6 +239,7 @@ const getProject = asyncHandler(async (req, res) => {
         viewer: {
           projectRole: membership?.projectRole ?? null,
           canManage: canManage(project, req.user),
+          joinRequest,
         },
       },
     },

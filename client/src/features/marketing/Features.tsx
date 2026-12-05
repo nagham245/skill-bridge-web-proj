@@ -98,7 +98,7 @@ function RolesArt() {
             onMouseEnter={() => setRole(r)}
             className={cn(
               'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[12px] font-medium transition-colors',
-              role === r ? 'bg-brand-500 text-white shadow' : 'text-ink-3 hover:text-ink'
+              role === r ? 'bg-brand-500 text-on-brand shadow' : 'text-ink-3 hover:text-ink'
             )}
           >
             {r === 'LEADER' ? <Crown className="size-3.5" /> : <User className="size-3.5" />}

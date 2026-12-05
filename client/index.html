@@ -6,6 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0a0f1e" />
     <meta name="description" content="SkillBridge connects people by skills to build project teams, plan tasks and collaborate in one workspace." />
+    <script>
+      // apply the saved theme before the first paint (no flash); dark is the default
+      try {
+        if (localStorage.getItem('skillbridge-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name="theme-color"]').content = '#f5f7fc';
+        }
+      } catch (e) {}
+    </script>
     <title>SkillBridge · Build teams around skills</title>
   </head>
   <body>

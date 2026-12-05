@@ -13,7 +13,7 @@ const sizes = { xs: 'size-6 text-[10px]', sm: 'size-8 text-xs', md: 'size-10 tex
 export function Avatar({ name, id, size = 'sm', className }: { name: string; id?: number; size?: keyof typeof sizes; className?: string }) {
   return (
     <span
-      className={cn('inline-grid shrink-0 place-items-center rounded-full font-semibold text-white ring-1 ring-white/10 select-none', sizes[size], className)}
+      className={cn('inline-grid shrink-0 place-items-center rounded-full font-semibold text-on-brand ring-1 ring-white/10 select-none', sizes[size], className)}
       style={{ backgroundColor: colorFor(id ?? name) }}
       aria-hidden
     >

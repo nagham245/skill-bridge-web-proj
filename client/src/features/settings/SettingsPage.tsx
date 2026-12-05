@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { KeyRound, LogOut, Radio, UserRound } from 'lucide-react';
+import { KeyRound, LogOut, Moon, Palette, Radio, Sun, UserRound } from 'lucide-react';
+import { useTheme } from '@/context/ThemeContext';
 import { authApi } from '@/api/endpoints';
 import { qk } from '@/api/keys';
 import { useAuth, useUser } from '@/context/AuthContext';
@@ -18,6 +19,7 @@ export default function SettingsPage() {
   const { status } = useSocket();
   const navigate = useNavigate();
   const session = useQuery({ queryKey: [...qk.me, 'details'], queryFn: authApi.me });
+  const { theme, setTheme } = useTheme();
 
   return (
     <>
@@ -47,10 +49,34 @@ export default function SettingsPage() {
           </dl>
           <div className="border-t border-line px-5 py-4 text-[13px] text-ink-3">
             {user.role === 'MEMBER'
-              ? 'Members join projects through invitations. To create your own projects you need the Leader role, which an admin can grant.'
+              ? 'Members join projects through invitations or by asking to join a public project. To create your own projects you need the Leader role, which an admin can grant.'
               : user.role === 'LEADER'
                 ? 'As a leader you can create projects and manage the teams of projects you lead.'
                 : 'As an admin you can manage every project, all users and the skill catalogue.'}
+          </div>
+        </Card>
+
+        <Card>
+          <CardHeader title={<span className="flex items-center gap-2"><Palette className="size-4 text-brand-300" /> Appearance</span>} />
+          <div className="flex flex-wrap gap-3 px-5 pb-5" role="radiogroup" aria-label="Theme">
+            {([
+              { value: 'dark', label: 'Dark', Icon: Moon },
+              { value: 'light', label: 'Light', Icon: Sun },
+            ] as const).map(({ value, label, Icon }) => (
+              <button
+                key={value}
+                role="radio"
+                aria-checked={theme === value}
+                onClick={() => setTheme(value)}
+                className={cn(
+                  'flex h-11 items-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors',
+                  theme === value ? 'border-brand-400 bg-brand-500/12 text-ink' : 'border-line text-ink-2 hover:border-line-strong hover:text-ink'
+                )}
+              >
+                <Icon className="size-4" aria-hidden />
+                {label}
+              </button>
+            ))}
           </div>
         </Card>
 

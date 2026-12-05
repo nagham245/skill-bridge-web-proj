@@ -42,6 +42,10 @@ export const NOTIFICATION_TYPE_LABEL: Record<NotificationType, string> = {
   MEMBER_REMOVED: 'Team change',
   ROLE_CHANGED: 'Role changed',
   TASK_DEADLINE: 'Deadline',
+  JOIN_REQUEST: 'Join request',
+  JOIN_REQUEST_RESPONSE: 'Join request answered',
+  MENTION: 'Mention',
+  TASK_COMMENT: 'Task comment',
 };
 
 export const TASK_STATUSES: TaskStatus[] = ['TODO', 'IN_PROGRESS', 'DONE'];

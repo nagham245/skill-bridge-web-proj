@@ -194,6 +194,11 @@ const respondToInvitation = (newStatus) =>
           update: {},
           create: { projectId: invitation.projectId, userId: req.user.id, projectRole: 'MEMBER' },
         });
+        // a join request still waiting for this user is now settled too
+        await tx.joinRequest.updateMany({
+          where: { projectId: invitation.projectId, userId: req.user.id, status: 'PENDING' },
+          data: { status: 'ACCEPTED', respondedAt: new Date() },
+        });
       }
     });
 

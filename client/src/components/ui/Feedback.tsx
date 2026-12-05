@@ -61,7 +61,7 @@ export function ErrorState({ error, onRetry, className, title }: { error: unknow
   const heading = title ?? (status === 404 ? 'Not found' : status === 403 ? 'Access denied' : 'Could not load this');
   return (
     <div className={cn('flex animate-fade-up flex-col items-center px-6 py-12 text-center', className)} role="alert">
-      <div className="mb-4 grid size-12 place-items-center rounded-xl border border-danger/30 bg-danger/10 text-[#ff8f9b]">
+      <div className="mb-4 grid size-12 place-items-center rounded-xl border border-danger/30 bg-danger/10 text-danger-soft">
         <AlertTriangle className="size-5" aria-hidden />
       </div>
       <h3 className="text-[15px] font-semibold">{heading}</h3>
@@ -76,10 +76,10 @@ export function ErrorState({ error, onRetry, className, title }: { error: unknow
 }
 
 const calloutTone = {
-  info: { cls: 'border-info/30 bg-info/[0.07] text-[#a9d1f7]', Icon: Info },
-  warn: { cls: 'border-warn/30 bg-warn/[0.07] text-[#f3cc8f]', Icon: AlertTriangle },
-  danger: { cls: 'border-danger/30 bg-danger/[0.08] text-[#ffb0b8]', Icon: XCircle },
-  ok: { cls: 'border-ok/30 bg-ok/[0.07] text-[#9be3c6]', Icon: CheckCircle2 },
+  info: { cls: 'border-info/30 bg-info/[0.07] text-info-soft', Icon: Info },
+  warn: { cls: 'border-warn/30 bg-warn/[0.07] text-warn-soft', Icon: AlertTriangle },
+  danger: { cls: 'border-danger/30 bg-danger/[0.08] text-danger-soft', Icon: XCircle },
+  ok: { cls: 'border-ok/30 bg-ok/[0.07] text-ok-soft', Icon: CheckCircle2 },
 };
 
 export function Callout({ tone = 'info', title, children, className, action }: { tone?: keyof typeof calloutTone; title?: ReactNode; children?: ReactNode; className?: string; action?: ReactNode }) {

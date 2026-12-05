@@ -15,6 +15,10 @@ Stack: Node.js, Express 5, PostgreSQL with Prisma, Zod validation, JWT in an HTT
 - Projects with categories, required skills, status and public/private visibility
 - Rule-based skill matching score with an explanation, and ranked teammate suggestions for leaders
 - Invitations (send, cancel, accept, reject), team management, member roles and leadership transfer
+- Join requests: members ask to join public projects, leaders accept or decline, with duplicate protection
+- Recommendations: matching projects for members, and missing skills plus people who have them for leaders
+- Task comments with @mentions that notify project members
+- Global search across projects, people and tasks (Ctrl+K in the app)
 - Kanban task data with priorities, deadlines, assignment, filters, and a cross-project "my tasks" list
 - Project chat over REST and Socket.IO, with persisted history
 - Notifications stored in the database and pushed live (invitations, responses, tasks, messages, roles, deadlines)
@@ -90,6 +94,15 @@ See [.env.example](.env.example) for a ready-to-copy template.
 
 The seed creates 17 skills, 9 users with profiles and skills, and 4 projects (in progress, open, completed and private) with members, invitations in every state, tasks with past and upcoming deadlines, chat messages and notifications. Change these passwords, or do not seed, on a public deployment that holds real data.
 
+### Presentation data for your own account
+
+`npm run seed:account -- --email you@example.com` fills an account that already exists with connected data: projects you lead (in progress, open, completed, private), a project you joined, teammates, tasks with every status and priority, task comments that mention you, join requests and invitations in every state, chat messages and notifications.
+
+- Your account is found by email and never changed: name, email, password and role stay as they are. Only empty profile fields (bio, availability, interests) are filled, and skills you don't have yet are added.
+- Nothing is deleted or overwritten. Running it again adds nothing new.
+- It runs in one transaction, so it either finishes or changes nothing. Add `--dry-run` to see what it would add first.
+- Teammates reuse the demo accounts above when they exist. New ones get a random password unless you set `SEED_TEAM_PASSWORD`.
+
 ## Scripts
 
 | Command | What it does |
@@ -103,6 +116,7 @@ The seed creates 17 skills, 9 users with profiles and skills, and 4 projects (in
 | `npm run db:deploy` | Apply pending migrations (production, CI) |
 | `npm run db:reset` | Drop, re-create, migrate and seed the development database |
 | `npm run seed` | Load demo data (idempotent) |
+| `npm run seed:account -- --email you@example.com` | Fill an existing account with presentation data (idempotent, see below) |
 | `npm run jobs:reminders` | Run the deadline reminder job once (for cron) |
 
 ## Tests

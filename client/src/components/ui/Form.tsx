@@ -24,7 +24,7 @@ export function Field({ label, hint, error, children, className, required }: Fie
       )}
       {children({ id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy })}
       {error ? (
-        <p id={`${id}-error`} className="text-xs text-[#ff8f9b]" role="alert">
+        <p id={`${id}-error`} className="text-xs text-danger-soft" role="alert">
           {error}
         </p>
       ) : hint ? (

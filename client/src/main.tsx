@@ -5,6 +5,7 @@ import { RouterProvider } from 'react-router';
 import { ApiError } from '@/api/client';
 import { AuthProvider } from '@/context/AuthContext';
 import { ToastProvider } from '@/components/ui/Toast';
+import { ThemeProvider } from '@/context/ThemeContext';
 import { router } from '@/routes/router';
 import './styles.css';
 
@@ -21,6 +22,7 @@ const queryClient = new QueryClient({
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <ThemeProvider>
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
         <AuthProvider>
@@ -28,5 +30,6 @@ createRoot(document.getElementById('root')!).render(
         </AuthProvider>
       </ToastProvider>
     </QueryClientProvider>
+    </ThemeProvider>
   </StrictMode>
 );

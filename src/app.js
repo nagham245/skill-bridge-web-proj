@@ -13,9 +13,11 @@ const userRoutes = require('./routes/user.routes');
 const skillRoutes = require('./routes/skill.routes');
 const projectRoutes = require('./routes/project.routes');
 const invitationRoutes = require('./routes/invitation.routes');
+const joinRequestRoutes = require('./routes/joinRequest.routes');
 const notificationRoutes = require('./routes/notification.routes');
 const analyticsRoutes = require('./routes/analytics.routes');
 const docsRoutes = require('./routes/docs.routes');
+const searchRoutes = require('./routes/search.routes');
 const { originCheck } = require('./middleware/originCheck');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -71,8 +73,10 @@ app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/skills', skillRoutes);
 app.use('/api/v1/projects', projectRoutes);
 app.use('/api/v1/invitations', invitationRoutes);
+app.use('/api/v1/join-requests', joinRequestRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
+app.use('/api/v1/search', searchRoutes);
 
 app.use((req, res) => {
   res.status(404).json({

@@ -15,10 +15,10 @@ import {
 const tones = {
   neutral: 'border-line-strong/80 bg-white/[0.03] text-ink-2',
   brand: 'border-brand-400/30 bg-brand-500/12 text-brand-200',
-  ok: 'border-ok/25 bg-ok/10 text-[#7fdcb6]',
-  warn: 'border-warn/25 bg-warn/10 text-[#f1c27d]',
-  danger: 'border-danger/25 bg-danger/10 text-[#ff9aa5]',
-  info: 'border-info/25 bg-info/10 text-[#9ccbf5]',
+  ok: 'border-ok/25 bg-ok/10 text-ok-soft',
+  warn: 'border-warn/25 bg-warn/10 text-warn-soft',
+  danger: 'border-danger/25 bg-danger/10 text-danger-soft',
+  info: 'border-info/25 bg-info/10 text-info-soft',
 };
 export type Tone = keyof typeof tones;
 
@@ -78,7 +78,7 @@ export function SkillChip({ name, level, highlight, className }: { name: string;
     <span
       className={cn(
         'inline-flex h-6.5 items-center gap-2 rounded-md border px-2.5 text-xs',
-        highlight === 'matched' && 'border-ok/30 bg-ok/[0.08] text-[#9be3c6]',
+        highlight === 'matched' && 'border-ok/30 bg-ok/[0.08] text-ok-soft',
         highlight === 'missing' && 'border-dashed border-line-strong text-ink-3',
         !highlight && 'border-brand-400/20 bg-brand-500/[0.08] text-brand-100',
         className

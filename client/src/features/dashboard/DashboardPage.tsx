@@ -11,6 +11,7 @@ import { PriorityBadge, ProjectStatusBadge, TaskStatusBadge } from '@/components
 import { ProgressRing, StatusBar } from '@/components/charts/Charts';
 import { cn } from '@/components/ui/cn';
 import { deadlineInfo, pct } from '@/lib/format';
+import { RecentActivity, RecommendedProjects, TeamGaps, useRecommendations } from './Recommendations';
 
 const greeting = (hour = new Date().getHours()) => (hour < 5 ? 'Good evening' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening');
 
@@ -22,6 +23,8 @@ export default function DashboardPage() {
   const mine = useQuery({ queryKey: qk.projects({ mine: 'true', limit: 5 }), queryFn: () => projectsApi.list({ mine: 'true', limit: 5 }) });
   const d = dash.data;
   const open = d ? d.tasks.total - d.tasks.byStatus.DONE : 0;
+  const recs = useRecommendations();
+  const showGaps = (recs.data?.leader.length ?? 0) > 0;
 
   return (
     <>
@@ -118,6 +121,12 @@ export default function DashboardPage() {
         </Card>
       </div>
 
+      {user.role !== 'ADMIN' && (
+        <div className="mt-6">
+          <RecommendedProjects />
+        </div>
+      )}
+
       <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <Card>
           <CardHeader title="Your projects" action={<Link to="/projects/mine" className="text-[13px] font-medium text-brand-300 hover:text-brand-200">View all</Link>} />
@@ -130,7 +139,7 @@ export default function DashboardPage() {
               <EmptyState
                 icon={<FolderKanban className="size-5" />}
                 title="You are not on a project yet"
-                description="Explore projects that match your skills. Leaders invite members to join."
+                description="Find a project that matches your skills and ask to join."
                 action={<ButtonLink to="/projects" size="sm">Explore projects</ButtonLink>}
               />
             ) : (
@@ -156,6 +165,11 @@ export default function DashboardPage() {
           </div>
         </Card>
         {d && d.projects.leading > 0 ? <LeadingSummary /> : <GetStarted />}
+      </div>
+
+      <div className={cn('mt-6 grid gap-6', showGaps && 'xl:grid-cols-[1.4fr_1fr]')}>
+        {showGaps && <TeamGaps />}
+        <RecentActivity />
       </div>
     </>
   );

@@ -90,11 +90,22 @@ fetch(`${API_URL}/api/v1/projects`, { credentials: 'include' });
 | GET | `/api/v1/invitations` | Invitations I received | Any signed-in user |
 | POST | `/api/v1/invitations/{id}/accept` | Accept an invitation (joins the project as MEMBER) | The invitation receiver |
 | POST | `/api/v1/invitations/{id}/reject` | Decline an invitation | The invitation receiver |
+| POST | `/api/v1/projects/{id}/join-requests` | Ask to join a public project (optional `message`) | Any signed-in user except admins and existing members. 409 while a request or invitation is pending. |
+| GET | `/api/v1/projects/{id}/join-requests` | A project's join requests, each with the applicant's skill `match` | The project leader or an admin |
+| POST | `/api/v1/projects/{id}/join-requests/{requestId}/accept` | Accept (adds the user as MEMBER) | The project leader or an admin |
+| POST | `/api/v1/projects/{id}/join-requests/{requestId}/reject` | Decline | The project leader or an admin |
+| GET | `/api/v1/join-requests` | My join requests with their status | Any signed-in user |
+| DELETE | `/api/v1/join-requests/{requestId}` | Withdraw my pending request | The user who sent it |
+| GET | `/api/v1/users/me/recommendations` | Recommended projects for my skills, and team gaps (missing skills and people who have them) for projects I lead | Any signed-in user |
+| GET | `/api/v1/search?q=` | Global search: projects, people and tasks I may see | Any signed-in user |
 | GET | `/api/v1/projects/{id}/tasks` | Project task board | Project members and admins. Private projects return 404 to non-members. |
 | POST | `/api/v1/projects/{id}/tasks` | Create a task | The project leader or an admin |
 | GET | `/api/v1/projects/{id}/tasks/{taskId}` | Task details | Project members and admins. Private projects return 404 to non-members. |
 | PATCH | `/api/v1/projects/{id}/tasks/{taskId}` | Update a task | The project leader or an admin (any field); the assignee (status only) |
 | DELETE | `/api/v1/projects/{id}/tasks/{taskId}` | Delete a task | The project leader or an admin |
+| GET | `/api/v1/projects/{id}/tasks/{taskId}/comments` | Task discussion, oldest first | Project members and admins |
+| POST | `/api/v1/projects/{id}/tasks/{taskId}/comments` | Comment, with `mentions: [userId]` (only project members are kept; they get a MENTION notification) | Project members and admins |
+| DELETE | `/api/v1/projects/{id}/tasks/{taskId}/comments/{commentId}` | Delete a comment | The author, the project leader or an admin |
 | GET | `/api/v1/projects/{id}/messages` | Chat history (cursor pagination) | Project members and admins. Private projects return 404 to non-members. |
 | POST | `/api/v1/projects/{id}/messages` | Send a message (REST alternative to the message:send socket event) | Project members and admins. Private projects return 404 to non-members. |
 | GET | `/api/v1/projects/{id}/attachments` | Project files | Project members and admins. Private projects return 404 to non-members. |
@@ -142,6 +153,9 @@ On connection, every user automatically joins a personal room, so notifications 
 | `task:updated` | project room | a Task |
 | `task:deleted` | project room | `{ id }` |
 | `member:removed` | project room | `{ userId }` (the removed user is also taken out of the room) |
+| `member:added` | project room | `{ userId }` (a join request was accepted) |
+| `task:comment` | project room | a task comment: `{ id, taskId, body, mentions, createdAt, author }` |
+| `task:comment-deleted` | project room | `{ id, taskId }` |
 | `project:leader-changed` | project room | `{ projectId, previousLeaderId, leaderId }` |
 
 Chat notifications are collapsed: while a user has an unread `MESSAGE` notification for a project, further messages in that project do not create new notifications (users inside the chat still receive every `message:new`). Once it is read, the next message creates a new one.
