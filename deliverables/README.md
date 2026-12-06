@@ -9,6 +9,7 @@ Everything here was produced from the real SkillBridge application in this repos
 | `SkillBridge_Demo.mp4` | Demo video of real browser sessions, 5:51, 1920×1200, H.264, English captions, no music |
 | `SkillBridge_Demo_Script.txt` | Section-by-section script for the video, with timestamps, what the viewer sees, the explanation and every caption |
 | `SkillBridge_Team_Guide_AR.pdf` | Arabic (Egyptian, RTL) team study guide, 59 A4 pages: overview, tech stack, one chapter per member, Q&A, collaboration, demo prep, revision sheets |
+| `SkillBridge_Team_Guide_EN.pdf` | English edition of the same team guide, 58 A4 pages, with the same sections, diagrams and code excerpts |
 
 ## Screenshots
 
@@ -36,9 +37,9 @@ Accounts used: the seeded demo accounts Member Demo, Leader Demo and Admin User.
 
 Sections: Introduction (0:00), Landing page (0:12), Authentication (0:53), Member dashboard (1:23), Explore projects (1:46), Project workspace (2:27), Notifications, files and analytics (4:08), Admin (5:01), Conclusion (5:39).
 
-## Using the Arabic team guide
+## Using the team guide (Arabic and English)
 
-Each member should read their own chapter in Section C, then the shared Sections D, E and F, and finally use their revision sheet in Section G the day before the discussion. Nagham's Database Design chapter includes the ER diagram generated from `prisma/schema.prisma`. Statements that could not be confirmed from the code (for example who wrote which file) are marked "يحتاج مراجعة من الفريق" for the team to check.
+Each member should read their own chapter in Section C, then the shared Sections D, E and F, and finally use their revision sheet in Section G the day before the discussion. Nagham's Database Design chapter includes the ER diagram generated from `prisma/schema.prisma`. Statements that could not be confirmed from the code (for example who wrote which file) are marked "يحتاج مراجعة من الفريق" in the Arabic edition and "Needs team review" in the English edition, for the team to check.
 
 ## Limitations and incomplete features
 
