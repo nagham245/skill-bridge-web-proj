@@ -1,0 +1,156 @@
+SkillBridge — Demo Video Script
+================================
+
+File: SkillBridge_Demo.mp4
+Duration: 5:51 (352 seconds)
+Resolution: 1920x1200, 30 fps, H.264 (MP4). Silent audio track (no music).
+Recording: real Chromium browser sessions driven by Playwright against the running app (React + Vite frontend, Node.js/Express API, PostgreSQL with seeded demo data). Frames were captured with the Chrome DevTools screencast and edited with FFmpeg (fade transitions, burned-in English captions). A simulated mouse pointer is drawn so viewers can follow the clicks.
+Accounts used: the seeded demo accounts (Member Demo, Leader Demo, Admin User) plus one account registered on camera ('Demo Student'). Passwords are masked and are not shown in captions.
+
+
+1. INTRODUCTION   [0:00]
+------------------------------------------------------------
+What the viewer sees:
+A SkillBridge title card on the brand's dark background, with the logo, the tagline 'Bridge skills. Build together.' and a one-line description of the platform.
+
+Explanation:
+SkillBridge is a web platform where university students find teammates by skill, form project teams, and manage tasks, chat and progress in one workspace. Everything that follows is the real application running against a real PostgreSQL database with seeded demo data.
+
+On-screen captions:
+  0:00  Welcome to SkillBridge, a skill-based team collaboration platform.
+  0:06  This demo shows the real running app: React frontend, Express API and PostgreSQL.
+
+
+2. PUBLIC LANDING PAGE   [0:12]
+------------------------------------------------------------
+What the viewer sees:
+The landing page at '/', scrolled from top to bottom: navigation bar (Home, How it works, Features, About, Log in, Get started), the hero with its animated collaboration scene, the four 'How it works' steps, the interactive feature cards, and the closing call to action.
+
+Explanation:
+The landing page explains the purpose to new visitors: find teammates by skill, then plan, chat and ship together. How it works: create or join a project, organise tasks, collaborate, and track progress. Features: real-time chat, progress tracking and clear roles (Admin, Leader, Member).
+
+On-screen captions:
+  0:12  The public landing page introduces SkillBridge to new visitors.
+  0:21  The hero explains the idea: find teammates by skill, then plan, chat and ship together.
+  0:28  How it works: create or join a project, organise tasks, collaborate, track progress.
+  0:39  Features: real-time chat, progress tracking and clear roles for admins, leaders and members.
+  0:47  A call to action invites visitors to create an account.
+
+
+3. AUTHENTICATION   [0:53]
+------------------------------------------------------------
+What the viewer sees:
+The registration page: the 'I want to' choice switches between Project leader and Member. A new Member account ('Demo Student') is registered with a masked password, and the app opens the 'Edit profile' onboarding page asking for skills. The user then signs out from the account menu and signs in with the seeded Member demo account. The password is masked in the field and appears nowhere else.
+
+Explanation:
+Registration supports two roles: Member and Project leader. Passwords are hashed with bcrypt on the server. After login or registration the server sets a JWT in an HTTP-only cookie. New users are asked to add their skills, because the match scores depend on them.
+
+On-screen captions:
+  0:53  Registration: choose to join as a Member or as a Project leader.
+  0:58  Here we create a new Member account. Passwords are masked and hashed with bcrypt on the server.
+  1:05  The account is created and signed in with an HTTP-only JWT cookie. New users are asked to add their skills.
+  1:13  Signing out, then signing in with the seeded Member demo account.
+  1:20  Signed in as Member Demo.
+
+
+4. MEMBER DASHBOARD   [1:23]
+------------------------------------------------------------
+What the viewer sees:
+The member dashboard: summary cards (open tasks, my projects, pending invitations, unread notifications), upcoming deadlines, task progress ring, 'Recommended for you' project cards with match percentages, the member's projects and recent activity.
+
+Explanation:
+The dashboard summarises the member's work from the database. Recommendations rank open projects by how well their required skills match the member's own skills.
+
+On-screen captions:
+  1:23  The member dashboard summarises open tasks, projects, invitations and notifications.
+  1:28  Upcoming deadlines and task progress come straight from the tasks in PostgreSQL.
+  1:34  Recommended for you: open projects ranked by how well their required skills match the member's skills.
+  1:41  Below: the member's projects and recent activity from notifications.
+
+
+5. EXPLORE PROJECTS AND PROJECT DETAILS   [1:46]
+------------------------------------------------------------
+What the viewer sees:
+Explore projects with skill-match badges. The status filter is set to Open and the skill filter to React. The member opens 'Smart Campus Navigation', reviews 'Your match' and the required skills, then clicks 'Ask to join', writes a short message and sends the request.
+
+Explanation:
+Projects can be filtered by status, category and required skills. Each project shows a rule-based skill-match score. Members can ask to join public projects; the leader is notified and can accept or decline.
+
+On-screen captions:
+  1:48  Explore projects lists every visible project with its status, required skills and a skill-match score.
+  1:54  Filters: status, category and required skills. Here: Open projects that need React.
+  2:04  Opening a project shows its details and the member's match: which required skills they already have.
+  2:15  Members can ask to join a public project. The leader is notified and can accept or decline.
+
+
+6. PROJECT WORKSPACE: TASKS, TEAM, INVITATIONS AND CHAT   [2:27]
+------------------------------------------------------------
+What the viewer sees:
+Now signed in as the Project leader in 'SkillBridge Mobile Companion'. The Kanban board is shown. A new task ('Record the final demo walkthrough', assigned to Youssef Ali, High priority) is created and appears in To do. In List view its status is changed to In progress. A task details dialog is opened and a comment is posted. The Team tab shows members, roles and skill levels; the Invite people dialog shows suggested candidates. In 'Smart Campus Navigation' the leader accepts the member's join request from the previous section. In the Messages tab a chat message is sent. Finally, Ctrl+K global search is used to search 'campus'.
+
+Explanation:
+Leaders manage tasks with priorities, deadlines and assignees on a board or list. Tasks have comments with @mentions. The Team tab handles roles, leadership transfer, removal, invitations and join requests. Project chat uses Socket.IO for live delivery and saves each message in PostgreSQL. Global search finds projects, people and tasks.
+
+On-screen captions:
+  2:27  Now signed in as a Project leader. The project workspace has tabs for tasks, team, chat, files and analytics.
+  2:33  The Kanban board groups tasks by status, with priority, deadline and assignee on each card.
+  2:39  Creating a task: title, assignee, deadline, priority and status.
+  2:53  The new task appears on the board immediately, and the assignee gets a notification.
+  2:58  List view lets permitted users change status inline.
+  3:05  Task details include history and a discussion with @mentions.
+  3:21  The Team tab shows members with roles and skill levels. Leaders can change roles, transfer leadership or remove members.
+  3:29  Invitations: the leader invites people suggested by skill match.
+  3:40  Join requests: the member's request to join Smart Campus Navigation arrived here. The leader accepts it.
+  3:51  Project chat is real-time over Socket.IO, and every message is saved in the database.
+  4:02  Global search (Ctrl+K) finds projects, people and tasks.
+
+
+7. NOTIFICATIONS, FILES AND ANALYTICS   [4:08]
+------------------------------------------------------------
+What the viewer sees:
+The notification bell drop-down, then the full Notifications page. The Files tab shows the upload area; an upload attempt shows 'Uploads are unavailable'. The Analytics tab shows task totals, project progress, tasks by priority, skill coverage, activity, invitations and team performance. Last, the Leader dashboard.
+
+Explanation:
+Notifications are stored in the database and pushed live. Files are stored on Cloudinary. LIMITATION: this local demo has no Cloudinary credentials, so the server returns HTTP 503 and the app shows its 'Uploads are unavailable' state. No file upload is shown as working. Analytics show progress, skill coverage and per-member performance.
+
+On-screen captions:
+  4:08  Notifications are stored in PostgreSQL and pushed live: join requests, mentions, invitations, deadlines and task updates.
+  4:23  The Files tab accepts PDF, images and Office files up to 5 MB, stored on Cloudinary.
+  4:30  Limitation: this local demo has no Cloudinary credentials, so the server answers 503 and the app says uploads are unavailable.
+  4:37  Analytics: project progress, tasks by priority, skill coverage, activity and invitations.
+  4:45  Team performance shows each member's assigned, overdue and completed tasks.
+  4:51  The leader dashboard tracks every project the leader runs, and the team gaps in skills.
+
+
+8. ADMIN DASHBOARD AND MANAGEMENT   [5:01]
+------------------------------------------------------------
+What the viewer sees:
+Signed in as Admin: the Platform overview with statistics. Users page filtered by role (Leader), then searched for 'demo'. Projects page listing all projects, including private ones. Skill catalogue with the 'Add a skill' form.
+
+Explanation:
+Admins see platform statistics and manage users (role changes, deletion), projects (status, edit, delete) and the skill catalogue (adding skills; renaming and deleting are not supported by the API).
+
+On-screen captions:
+  5:02  Admins get a platform overview: users, projects, tasks, overdue work and skill statistics.
+  5:11  User management: search, filter by role, change a user's global role or delete an account.
+  5:23  Project management covers all projects, including private ones: change status, edit or delete.
+  5:31  The skill catalogue groups skills by category. Admins can add new skills.
+
+
+9. CONCLUSION   [5:39]
+------------------------------------------------------------
+What the viewer sees:
+Back to the member dashboard, then a closing SkillBridge 'Thank you' card listing the stack: React, Node.js, Express, PostgreSQL, Prisma, Socket.IO.
+
+Explanation:
+SkillBridge connects skills, people and projects in one workspace.
+
+On-screen captions:
+  5:39  SkillBridge connects skills, people and projects in one workspace.
+
+
+LIMITATIONS SHOWN HONESTLY
+--------------------------
+- File uploads need Cloudinary credentials (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET). They are not set in this local recording, so the Files section shows the app's real 'Uploads are unavailable' state instead of a successful upload.
+- Password reset is not implemented in the backend, so it is not demonstrated.
+- The video has no voice-over. The 'Explanation' text above can be read aloud during the presentation.
